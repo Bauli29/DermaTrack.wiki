@@ -11,16 +11,13 @@ The SRS provides a complete description of the external behavior of the DermaTra
 DermaTrack is a comprehensive skin health monitoring application consisting of:
 
 - **Frontend Web Application:** Built with Next.js and React, providing an intuitive user interface for skin tracking
-- **Backend API:** Spring Boot-based REST API handling business logic, data processing, and user management  
+- **Backend API:** Spring Boot-based REST API handling business logic, data processing, and user management
 - **Database System:** PostgreSQL database storing user data, skin images, and tracking history
-- **Image Processing:** Automated analysis and comparison of skin condition photos
 
 **Key Features:**
 - User registration and authentication
-- Photo capture and upload functionality
 - Skin condition tracking and history
 - Progress visualization and reports
-- Data export capabilities
 
 ## 1.3 Definitions, Acronyms and Abbreviations
 
@@ -30,8 +27,6 @@ DermaTrack is a comprehensive skin health monitoring application consisting of:
 | SRS | Software Requirements Specification |
 | UI | User Interface |
 | REST | Representational State Transfer |
-| GDPR | General Data Protection Regulation |
-| HIPAA | Health Insurance Portability and Accountability Act |
 
 ## 1.4 References
 

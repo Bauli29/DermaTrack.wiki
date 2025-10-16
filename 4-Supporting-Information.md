@@ -7,16 +7,15 @@ The complete SRS documentation structure:
 ### Main Documents
 - **[Home](./Home)** - Project overview and navigation
 - **[1. Introduction](./1-Introduction)** - Purpose, scope, and overview
-- **[2. Overall Description](./2-Overall-Description)** - Product perspective and environment  
+- **[2. Overall Description](./2-Overall-Description)** - Product perspective and environment
 - **[3. Specific Requirements](./3-Specific-Requirements)** - Detailed functional and non-functional requirements
 - **[4. Supporting Information](./4-Supporting-Information)** - Additional documentation and references
 
 ### Appendices
 - **[Appendix A: Glossary](./Appendix-A-Glossary)**
-- **[Appendix B: Use Case Diagrams](./Appendix-B-Use-Case-Diagrams)**
+- **[Appendix B: Use Case and Sequence Diagrams](./Appendix-B-Use-Case-Diagrams)**
 - **[Appendix C: User Interface Mockups](./Appendix-C-UI-Mockups)**
 - **[Appendix D: Database Schema](./Appendix-D-Database-Schema)**
-- **[Appendix E: API Documentation](./Appendix-E-API-Documentation)**
 
 ## 4.2 Index
 
@@ -26,14 +25,11 @@ The complete SRS documentation structure:
 | FR-001 | User Registration | 3.1.1 |
 | FR-002 | User Authentication | 3.1.1 |
 | FR-003 | Profile Management | 3.1.1 |
-| FR-004 | Photo Upload | 3.1.2 |
-| FR-005 | Photo Organization | 3.1.2 |
-| FR-006 | Photo Viewing | 3.1.2 |
-| FR-007 | Progress Tracking | 3.1.3 |
-| FR-008 | Timeline Visualization | 3.1.3 |
-| FR-009 | Change Detection | 3.1.3 |
-| FR-010 | Data Export | 3.1.4 |
-| FR-011 | Progress Reports | 3.1.4 |
+| FR-004 | Progress Tracking | 3.1.2 |
+| FR-005 | Timeline Visualization | 3.1.2 |
+| FR-006 | Change Detection | 3.1.2 |
+| FR-007 | Data Export | 3.1.3 |
+| FR-008 | Progress Reports | 3.1.3 |
 
 ### Non-Functional Requirements
 | ID | Requirement | Section |
@@ -60,8 +56,6 @@ The complete SRS documentation structure:
 
 ### Appendix A: Glossary
 
-**Note:** *Detailed glossary to be maintained in [Appendix-A-Glossary](./Appendix-A-Glossary)*
-
 Key terms and definitions used throughout the DermaTrack system:
 
 | Term | Definition |
@@ -74,22 +68,28 @@ Key terms and definitions used throughout the DermaTrack system:
 | SPA | Single Page Application - Web application that loads a single HTML page and dynamically updates content |
 | UI/UX | User Interface/User Experience - Design aspects focusing on user interaction and experience |
 
-### Appendix B: Use Case Diagrams
+### Appendix B: Use Case and Sequence Diagrams
 
-**Note:** *Detailed use case diagrams to be maintained in [Appendix-B-Use-Case-Diagrams](./Appendix-B-Use-Case-Diagrams)*
+**Note:** *Detailed use case and sequence diagrams to be maintained in [Appendix-B-Use-Case-Diagrams](./Appendix-B-Use-Case-Diagrams)*
 
 This appendix will contain:
-- Actor identification and relationships
-- Primary use case scenarios
-- System boundary definitions
-- Use case flow diagrams
+- **Use Case Diagrams:**
+  - Actor identification and relationships
+  - Primary use case scenarios
+  - System boundary definitions
+  - Use case flow diagrams
+- **Sequence Diagrams:**
+  - Interaction flows between actors and system components
+  - Message sequences for each use case
+  - Timing and ordering of operations
+  - System response patterns
 
 **Primary Actors:**
 - End User (Patient/Individual)
 - Healthcare Professional
 - System Administrator
 
-**Key Use Cases:**
+**Key Use Cases with Sequence Diagrams:**
 - User Registration and Login
 - Photo Upload and Management
 - Progress Tracking and Visualization
@@ -109,7 +109,6 @@ This appendix will include:
 
 **Key Interface Elements:**
 - Dashboard/Home page
-- Photo upload interface
 - Gallery and timeline views
 - User profile management
 - Settings and preferences
@@ -127,65 +126,33 @@ This appendix will contain:
 
 **Core Entities:**
 - Users
-- Photos/Images
 - Body Areas
 - Tags/Categories
-- Tracking Sessions
-- User Preferences
 
-### Appendix E: API Documentation
+### API Documentation (Swagger/OpenAPI)
 
-**Note:** *API specifications to be maintained in [Appendix-E-API-Documentation](./Appendix-E-API-Documentation)*
+**Live API Documentation:** [Swagger UI](Verlinkung)
+**Production API Docs:** [TBD - Production Swagger URL]*
 
-This appendix will include:
-- REST API endpoint specifications
-- Request/Response schemas
-- Authentication mechanisms
-- Error codes and handling
-- Rate limiting policies
-- API versioning strategy
+The complete API specification is maintained using Swagger/OpenAPI 3.0 and includes:
+- Interactive API explorer with "Try it out" functionality
+- Complete endpoint specifications with request/response examples
+- Authentication mechanisms and security schemes
+- Error codes and response formats
+- Data models and validation rules
 
-**API Categories:**
-- Authentication endpoints (/auth)
-- User management (/users)
-- Photo management (/photos)
-- Tracking and analytics (/tracking)
-- Export and reporting (/reports)
+**Key API Categories:**
+- Authentication endpoints (`/auth`)
+- User management (`/users`)
+- Photo management (`/photos`)
+- Tracking and analytics (`/tracking`)
+- Export and reporting (`/reports`)
 
-## 4.4 Document Status and Requirements Traceability
-
-### Document Status
-| Document Version | Date | Status | Approved By |
-|------------------|------|--------|-------------|
-| 1.0 | 2025-10-16 | Draft | [To be assigned] |
-
-### Requirements Status Tracking
-| Category | Total | Defined | In Progress | Completed |
-|----------|-------|---------|-------------|-----------|
-| Functional Requirements | 11 | 6 | 5 | 0 |
-| Usability Requirements | 4 | 3 | 1 | 0 |
-| Reliability Requirements | 3 | 2 | 1 | 0 |
-| Performance Requirements | 3 | 1 | 2 | 0 |
-| Design Constraints | 4 | 4 | 0 | 0 |
-
-### Traceability Matrix
-*Note: This matrix links requirements to design elements, test cases, and implementation components*
-
-| Requirement ID | Design Element | Test Case | Implementation Status |
-|----------------|----------------|-----------|----------------------|
-| FR-001 | User Registration Form | TC-001 | Not Started |
-| FR-002 | Authentication Service | TC-002 | Not Started |
-| FR-004 | Photo Upload Component | TC-004 | Not Started |
-| DC-001 | Frontend Architecture | - | In Progress |
-| DC-002 | Backend Architecture | - | In Progress |
-
-## 4.5 Related Documents and Resources
+## 4.4 Related Documents and Resources
 
 ### Project Documentation
 - **Project Repository:** https://github.com/Bauli29/DermaTrack
-- **Project Planning:** [Link to project management tool]
-- **Technical Documentation:** [Link to technical docs]
-- **Meeting Minutes:** [Link to meeting notes]
+- **Project Planning:** https://dermatrack.youtrack.cloud
 
 ### Technical References
 - **Next.js Documentation:** https://nextjs.org/docs
@@ -202,47 +169,7 @@ This appendix will include:
 ### Development Tools and Resources
 - **Version Control:** Git with GitHub
 - **IDE Recommendations:** IntelliJ IDEA, VS Code
-- **Testing Frameworks:** Jest (Frontend), JUnit (Backend)
-- **CI/CD:** GitHub Actions (recommended)
-
-## 4.6 Revision History and Change Management
-
-### Major Revision History
-| Version | Date | Description | Author(s) | Approved By |
-|---------|------|-------------|-----------|-------------|
-| 0.1 | 2025-10-16 | Initial draft creation | Team DermaTrack | Pending |
-| 1.0 | TBD | First complete version | Team DermaTrack | TBD |
-
-### Change Request Process
-1. **Submit Change Request:** Use GitHub Issues with "SRS-Change" label
-2. **Impact Assessment:** Evaluate impact on existing requirements
-3. **Review and Approval:** Team review and stakeholder approval
-4. **Documentation Update:** Update SRS and related documents
-5. **Notification:** Inform all stakeholders of changes
-
-### Pending Changes
-| Change ID | Description | Priority | Status | Assigned To |
-|-----------|-------------|----------|--------|-------------|
-| CR-001 | Define specific tracking metrics | High | Open | TBD |
-| CR-002 | Specify UI/UX requirements | Medium | Open | TBD |
-| CR-003 | Healthcare integration requirements | Low | Open | TBD |
-
-## 4.7 Quality Assurance and Review Process
-
-### Document Review Process
-- **Technical Review:** Development team review for feasibility
-- **Business Review:** Stakeholder review for completeness
-- **Quality Review:** QA team review for testability
-- **Final Approval:** Project manager and client approval
-
-### Requirement Validation Criteria
-- **Completeness:** All necessary information included
-- **Consistency:** No conflicting requirements
-- **Clarity:** Requirements are unambiguous
-- **Testability:** Requirements can be verified through testing
-- **Traceability:** Requirements are linked to business needs
-
----
+- **CI/CD:** GitHub Actions
 
 **Note:** This supporting information document serves as the foundation for project documentation management. All referenced appendices should be created as separate wiki pages and maintained throughout the project lifecycle.
 

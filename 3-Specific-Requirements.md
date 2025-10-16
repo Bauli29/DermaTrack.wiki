@@ -2,6 +2,8 @@
 
 ## 3.1 Functionality
 
+**Beispielhaft (tbd):**
+
 ### 3.1.1 User Registration and Authentication
 
 **FR-001: User Registration**
@@ -21,48 +23,20 @@
 - The system shall allow users to change passwords
 - The system shall allow users to delete their accounts (with data retention policies)
 
-### 3.1.2 Photo Management
+### 3.1.2 Tracking and Monitoring
 
-**FR-004: Photo Upload**
-- The system shall support JPEG and PNG image formats
-- The system shall limit individual file uploads to 10MB maximum
-- The system shall provide image compression to optimize storage
-- The system shall generate unique identifiers for each uploaded image
-
-**FR-005: Photo Organization**
-- The system shall allow users to categorize photos by body area
-- The system shall support photo tagging and labeling
-- The system shall maintain chronological ordering of photos
-- The system shall allow photo deletion with confirmation
-
-**FR-006: Photo Viewing**
-- The system shall display photos in timeline view
-- The system shall provide zoom functionality for detailed viewing
-- The system shall support side-by-side comparison of photos
-- The system shall display photo metadata (date, size, tags)
-
-### 3.1.3 Tracking and Monitoring
-
-**FR-007: Progress Tracking**
+**FR-004: Progress Tracking**
 - [To be defined by team - specific tracking metrics needed]
 
-**FR-008: Timeline Visualization**
+**FR-005: Timeline Visualization**
 - [To be defined by team - visualization requirements]
 
-**FR-009: Change Detection**
+**FR-006: Change Detection**
 - [To be defined by team - automated analysis features if applicable]
 
-### 3.1.4 Data Export and Reporting
-
-**FR-010: Data Export**
-- The system shall allow users to export their data in PDF format
-- The system shall include photos and metadata in exported reports
-- [Additional export formats to be defined]
-
-**FR-011: Progress Reports**
-- [To be defined by team - specific reporting requirements]
-
 ## 3.2 Usability
+
+**Beispielhaft (tbd):**
 
 ### 3.2.1 User Interface Requirements
 
@@ -72,7 +46,6 @@
 - The system shall maintain consistent layout across different browsers
 
 **UR-002: Accessibility**
-- The system shall comply with WCAG 2.1 AA accessibility standards
 - The system shall support keyboard navigation
 - The system shall provide alternative text for images
 
@@ -88,6 +61,8 @@
 - [Additional training requirements to be defined]
 
 ## 3.3 Reliability
+
+**Beispielhaft (tbd):**
 
 ### 3.3.1 Availability Requirements
 
@@ -112,6 +87,8 @@
 
 ## 3.4 Performance
 
+**Beispielhaft (tbd):**
+
 ### 3.4.1 Response Time Requirements
 
 **PR-001: Page Load Times**
@@ -131,6 +108,8 @@
 - [Database performance requirements to be defined]
 
 ## 3.5 Supportability
+
+**Beispielhaft (tbd):**
 
 ### 3.5.1 Maintenance Requirements
 
@@ -153,6 +132,8 @@
 - [Additional configuration requirements to be defined]
 
 ## 3.6 Design Constraints
+
+**Beispielhaft (tbd):**
 
 ### 3.6.1 Technology Constraints
 
@@ -179,6 +160,8 @@
 
 ## 3.7 Online User Documentation and Help System Requirements
 
+**Beispielhaft (tbd):**
+
 **DR-001: Help System**
 - [Help system requirements to be defined by team]
 
@@ -186,6 +169,8 @@
 - [User guide and FAQ requirements to be defined]
 
 ## 3.8 Purchased Components
+
+**Beispielhaft (tbd):**
 
 **PC-001: Third-Party Libraries**
 - React framework and ecosystem (MIT License)
@@ -197,6 +182,8 @@
 
 ### 3.9.1 User Interfaces
 
+**Beispielhaft (tbd):**
+
 **UI-001: Web Interface Requirements**
 - Primary interface shall be responsive web application
 - Interface shall support touch gestures on mobile devices
@@ -204,12 +191,16 @@
 
 ### 3.9.2 Hardware Interfaces
 
+**Beispielhaft (tbd):**
+
 **HI-001: Camera Interface**
 - System shall integrate with device camera APIs for photo capture
 - System shall support file upload from device storage
 - [Additional hardware interface requirements to be defined]
 
 ### 3.9.3 Software Interfaces
+
+**Beispielhaft (tbd):**
 
 **SI-001: Database Interface**
 - Application shall interface with PostgreSQL using JDBC drivers
@@ -222,6 +213,8 @@
 
 ### 3.9.4 Communications Interfaces
 
+**Beispielhaft (tbd):**
+
 **CI-001: Network Protocols**
 - All client-server communication shall use HTTPS
 - API endpoints shall follow RESTful design principles
@@ -229,12 +222,16 @@
 
 ## 3.10 Licensing Requirements
 
+**Beispielhaft (tbd):**
+
 **LR-001: Open Source Compliance**
 - All used open-source components shall be properly attributed
 - License compatibility shall be verified for all dependencies
 - [Commercial licensing requirements to be defined if applicable]
 
 ## 3.11 Legal, Copyright and Other Notices
+
+**Beispielhaft (tbd):**
 
 **LN-001: Privacy Policy**
 - System shall display clear privacy policy regarding data handling
@@ -246,6 +243,8 @@
 - [Additional legal requirements to be defined with legal counsel]
 
 ## 3.12 Applicable Standards
+
+**Beispielhaft (tbd):**
 
 **AS-001: Web Standards**
 - HTML5, CSS3, and ECMAScript standards compliance

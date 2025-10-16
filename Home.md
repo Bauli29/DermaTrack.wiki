@@ -1,17 +1,7 @@
 # DermaTrack
 ## Software Requirements Specification
 
-**Version:** 1.0  
-**Date:** October 16, 2025  
 **Project:** DermaTrack - Skin Health Tracking Application
-
----
-
-### Revision History
-
-| Date | Version | Description | Author |
-|------|---------|-------------|---------|
-| 16/Oct/2025 | 1.0 | Initial SRS Creation | Team DermaTrack |
 
 ---
 
@@ -25,6 +15,12 @@
 - 1.5 [Overview](./1-Introduction#overview)
 
 ## 2. [Overall Description](./2-Overall-Description)
+- 2.1 [Product Perspective](./2-Overall-Description#product-perspective)
+- 2.2 [Product Functions](./2-Overall-Description#product-functions)
+- 2.3 [User Classes and Characteristics](./2-Overall-Description#user-classes-and-characteristics)
+- 2.4 [Design and Implementation Constraints](./2-Overall-Description#design-and-implementation-constraints)
+- 2.5 [Assumptions and Dependencies](./2-Overall-Description#assumptions-and-dependencies)
+
 
 ## 3. [Specific Requirements](./3-Specific-Requirements)
 - 3.1 [Functionality](./3-Specific-Requirements#functionality)
@@ -33,23 +29,23 @@
 - 3.4 [Performance](./3-Specific-Requirements#performance)
 - 3.5 [Supportability](./3-Specific-Requirements#supportability)
 - 3.6 [Design Constraints](./3-Specific-Requirements#design-constraints)
-- 3.7 [Online User Documentation and Help System Requirements](./3-Specific-Requirements#online-user-documentation-and-help-system-requirements)
+- 3.7 [Online User Documentation](./3-Specific-Requirements#online-user-documentation-and-help-system-requirements)
 - 3.8 [Purchased Components](./3-Specific-Requirements#purchased-components)
 - 3.9 [Interfaces](./3-Specific-Requirements#interfaces)
-  - 3.9.1 User Interfaces
-  - 3.9.2 Hardware Interfaces
-  - 3.9.3 Software Interfaces
-  - 3.9.4 Communications Interfaces
 - 3.10 [Licensing Requirements](./3-Specific-Requirements#licensing-requirements)
 - 3.11 [Legal, Copyright and Other Notices](./3-Specific-Requirements#legal-copyright-and-other-notices)
 - 3.12 [Applicable Standards](./3-Specific-Requirements#applicable-standards)
 
 ## 4. [Supporting Information](./4-Supporting-Information)
+- 4.1 [Table of Contents](./4-Supporting-Information#table-of-contents)
+- 4.2 [Index](./4-Supporting-Information#index)
+- 4.3 [Appendices](./4-Supporting-Information#appendices)
+- 4.4 [Related Documents and Resources](./4-Supporting-Information#related-documents-and-resources)
 
 ---
 
 ### Project Information
 - **Repository:** [DermaTrack GitHub](https://github.com/Bauli29/DermaTrack)
-- **Frontend Technology:** Next.js 15 with React 19
-- **Backend Technology:** Spring Boot 3.5 with Java 25
+- **Frontend Technology:** Next.js
+- **Backend Technology:** Spring Boot
 - **Database:** PostgreSQL
