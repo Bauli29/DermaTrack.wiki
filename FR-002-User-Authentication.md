@@ -54,7 +54,7 @@ Users log in by entering their email and password. The system authenticates the 
 - Session is logged for security audit
 
 ## Story Points
-[To be estimated by development team]
+[8, to be estimated by development team]
 
 ## Related Use Cases
 - [FR-001: User Registration](FR-001-User-Registration)

@@ -47,7 +47,7 @@ Users register by providing their email address and a secure password. The syste
 - User can log in after email confirmation
 
 ## Story Points
-[To be estimated by development team]
+[7, to be estimated by development team] 
 
 ## Related Use Cases
 - [FR-002: User Authentication](FR-002-User-Authentication)

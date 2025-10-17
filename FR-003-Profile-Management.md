@@ -64,7 +64,7 @@ Authenticated users can access their profile settings to view and update persona
 - For account deletion: user is logged out and account is marked as deleted
 
 ## Story Points
-[To be estimated by development team]
+[5, to be estimated by development team]
 
 ## Related Use Cases
 - [FR-001: User Registration](FR-001-User-Registration)

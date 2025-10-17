@@ -64,7 +64,7 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 - Data is available for viewing in Timeline and Statistics
 
 ## Story Points
-[To be estimated by development team]
+[8, to be estimated by development team]
 
 ## Related Use Cases
 - [FR-005: Dashboard](FR-005-Dashboard)

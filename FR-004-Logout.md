@@ -40,7 +40,7 @@ Users can log out from any page in the application. The system invalidates the s
 - Logout event is logged
 
 ## Story Points
-[To be estimated by development team]
+[referring to User-Authentication Story Points]
 
 ## Related Use Cases
 - [FR-002: User Authentication](FR-002-User-Authentication)

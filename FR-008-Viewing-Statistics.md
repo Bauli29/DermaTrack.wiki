@@ -65,7 +65,7 @@ Users access the statistics page to analyze their tracking data. They select a t
 - User can export data if desired
 
 ## Story Points
-[To be estimated by development team]
+[12, to be estimated by development team]
 
 ## Related Use Cases
 - [FR-005: Dashboard](FR-005-Dashboard)

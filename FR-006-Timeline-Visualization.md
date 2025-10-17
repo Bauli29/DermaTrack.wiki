@@ -64,7 +64,7 @@ Users access a calendar view showing their tracking history. Days with data entr
 - Calendar state is maintained during navigation
 
 ## Story Points
-[To be estimated by development team]
+[9, to be estimated by development team]
 
 ## Related Use Cases
 - [FR-005: Dashboard](FR-005-Dashboard)

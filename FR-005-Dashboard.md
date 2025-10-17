@@ -51,7 +51,7 @@ When users log in or navigate to the dashboard, the system displays an overview 
 - Dashboard statistics are up-to-date
 
 ## Story Points
-[To be estimated by development team]
+[8, to be estimated by development team]
 
 ## Related Use Cases
 - [FR-006: Timeline Visualization](FR-006-Timeline-Visualization)
