@@ -2,7 +2,7 @@
 
 ## 3.1 Functionality
 
-**Beispielhaft (tbd):**
+<img width="320" height="331" alt="Use Case Diagram" src="https://github.com/user-attachments/assets/9b412a91-ace1-4086-b858-5556b7172988" />
 
 ### 3.1.1 User Registration and Authentication
 
