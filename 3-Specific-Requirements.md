@@ -7,32 +7,38 @@
 ### 3.1.1 User Registration and Authentication
 
 **FR-001: User Registration**
-- The system shall allow users to create accounts using email and password
-- The system shall validate email addresses during registration
-- The system shall enforce password complexity requirements (minimum 8 characters, mixed case, numbers, special characters)
-- The system shall send email confirmation for account activation
+- Brief: The system shall allow users to create accounts using email and password with validation and confirmation
+- [Detailed Requirements](FR-001-User-Registration)
 
 **FR-002: User Authentication**
-- The system shall authenticate users via email/password combination
-- The system shall implement session management with secure tokens
-- The system shall provide "Remember Me" functionality
-- The system shall offer password reset via email
+- Brief: The system shall authenticate users via email/password with session management and password reset functionality
+- [Detailed Requirements](FR-002-User-Authentication)
 
 **FR-003: Profile Management**
-- The system shall allow users to update personal information
-- The system shall allow users to change passwords
-- The system shall allow users to delete their accounts (with data retention policies)
+- Brief: The system shall allow users to manage their personal information, passwords, and account deletion
+- [Detailed Requirements](FR-003-Profile-Management)
+
+**FR-004: Logout**
+- Brief: The system shall allow users to securely log out from their account with session invalidation
+- [Detailed Requirements](FR-004-Logout)
 
 ### 3.1.2 Tracking and Monitoring
 
-**FR-004: Progress Tracking**
-- [To be defined by team - specific tracking metrics needed]
+**FR-005: Dashboard**
+- Brief: The system shall provide a dashboard with data collection overview, quick entry access, and key statistics summary
+- [Detailed Requirements](FR-005-Dashboard)
 
-**FR-005: Timeline Visualization**
-- [To be defined by team - visualization requirements]
+**FR-006: Timeline Visualization**
+- Brief: The system shall display a calendar view with visual indicators for data entries and flare-ups with interactive date selection
+- [Detailed Requirements](FR-006-Timeline-Visualization)
 
-**FR-006: Change Detection**
-- [To be defined by team - automated analysis features if applicable]
+**FR-007: Daily Tracking of Factors & Symptoms with a Questionnaire**
+- Brief: The system shall provide a daily questionnaire for tracking factors and symptoms with image upload and save/discard functionality
+- [Detailed Requirements](FR-007-Daily-Tracking)
+
+**FR-008: Viewing Statistics**
+- Brief: The system shall display statistical summaries with time period selection, showing factors, symptoms, and their correlations
+- [Detailed Requirements](FR-008-Viewing-Statistics)
 
 ## 3.2 Usability
 
