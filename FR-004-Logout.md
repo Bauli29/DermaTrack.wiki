@@ -23,6 +23,10 @@ Users can log out from any page in the application. The system invalidates the s
 - **Session Already Expired**: System clears client data and redirects to login
 - **Network Error**: System clears client data locally and attempts server invalidation in background
 
+### Sequence Diagram
+
+<img width="2400" height="1688" alt="FR004SequenceDiagramm" src="https://github.com/user-attachments/assets/fe8d18fe-a175-4e31-88f5-679d47ec78bf" />
+
 ## Special Requirements
 - Session invalidation must occur on server side
 - All client-side session data must be cleared completely
