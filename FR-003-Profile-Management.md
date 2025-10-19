@@ -47,6 +47,10 @@ Authenticated users can access their profile settings to view and update persona
 - **Incorrect Current Password**: System rejects password change attempt
 - **Email Already in Use**: System notifies user if trying to change to existing email
 
+###Sequence Diagram
+
+<img width="2788" height="2462" alt="FR003SequenceDiagramm" src="https://github.com/user-attachments/assets/8147cc56-dc76-45ed-94bd-8b695c30ba44" />
+
 ## Special Requirements
 - Email changes must be confirmed via email verification
 - Password must meet complexity requirements
