@@ -31,6 +31,10 @@ When users log in or navigate to the dashboard, the system displays an overview 
 - **No Data Yet**: Dashboard displays welcome message and encourages first entry
 - **Incomplete Data**: Dashboard highlights days without entries
 
+### Sequence Diagram
+
+<img width="2744" height="1262" alt="FR005SequenceDiagramm" src="https://github.com/user-attachments/assets/00f086f4-c23a-4dab-a225-5b2e34b1f990" />
+
 ## Special Requirements
 - Dashboard must load within 2 seconds
 - Statistics must be calculated in real-time
