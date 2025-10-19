@@ -45,6 +45,11 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 - **Image Upload Failure**: System displays error and allows retry
 - **Incomplete Form**: System warns user before saving
 
+### Sequence Diagram
+
+<img width="2424" height="2286" alt="FR007SequenceDiagramm" src="https://github.com/user-attachments/assets/73f60dea-8fef-46a2-a41b-9a13dae0d5aa" />
+
+
 ## Special Requirements
 - **Trackable Factors**: Diet, stress level, weather conditions, medication, sleep quality, physical activity, environmental factors, custom factors
 - **Symptom Severity Scale**: 0-10 numeric scale or categorical (None, Mild, Moderate, Severe)
