@@ -31,7 +31,8 @@ Users register by providing their email address and a secure password. The syste
 - **Email Already Exists**: System notifies user that email is already registered
 
 ### Sequence Diagram
-<img width="3048" height="3810" alt="image" src="https://github.com/user-attachments/assets/8d4bb721-a8dc-4270-bc84-60d432d6f510" />
+<img width="3048" height="3810" alt="FR001SequenceDiagramm" src="https://github.com/user-attachments/assets/d9293dc1-9926-41c6-a66e-36abd7944509" />
+
 
 ## Special Requirements
 - Email validation must follow RFC 5322 standard
