@@ -46,7 +46,7 @@ Users access a calendar view showing their tracking history. Days with data entr
 
 ### Sequence Diagram
 
-<img width="2756" height="1854" alt="FR006SequenceDiagramm" src="https://github.com/user-attachments/assets/fdcc7bad-2c9a-48dc-b924-8a81af66d407" />
+<img width="2756" height="1054" alt="FR006SequenceDiagramm" src="https://github.com/user-attachments/assets/fdcc7bad-2c9a-48dc-b924-8a81af66d407" />
 
 ## Special Requirements
 - **Visual Indicators**: Red dot or similar marker for days with entries
