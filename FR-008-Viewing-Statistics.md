@@ -46,7 +46,7 @@ Users access the statistics page to analyze their tracking data. They select a t
 
 ### Sequence Diagram
 
-<img width="2806" height="1590" alt="FR008SequenceDiagramm" src="https://github.com/user-attachments/assets/2406f0fc-c689-4e90-a63e-6df3224775aa" />
+<img width="2806" height="1290" alt="FR008SequenceDiagramm" src="https://github.com/user-attachments/assets/2406f0fc-c689-4e90-a63e-6df3224775aa" />
 
 ## Special Requirements
 - **Time Period Options**: Last 7 days, 30 days, 3 months, 6 months, 1 year, custom range
