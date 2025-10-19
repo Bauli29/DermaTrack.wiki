@@ -47,7 +47,7 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 
 ### Sequence Diagram
 
-<img width="2424" height="2286" alt="FR007SequenceDiagramm" src="https://github.com/user-attachments/assets/73f60dea-8fef-46a2-a41b-9a13dae0d5aa" />
+<img width="2424" height="1886" alt="FR007SequenceDiagramm" src="https://github.com/user-attachments/assets/73f60dea-8fef-46a2-a41b-9a13dae0d5aa" />
 
 
 ## Special Requirements
