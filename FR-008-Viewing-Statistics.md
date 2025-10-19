@@ -44,6 +44,10 @@ Users access the statistics page to analyze their tracking data. They select a t
 - **No Data for Period**: System displays message encouraging more tracking
 - **Insufficient Data**: System warns that correlations may not be meaningful
 
+### Sequence Diagram
+
+<img width="2806" height="1990" alt="FR008SequenceDiagramm" src="https://github.com/user-attachments/assets/2406f0fc-c689-4e90-a63e-6df3224775aa" />
+
 ## Special Requirements
 - **Time Period Options**: Last 7 days, 30 days, 3 months, 6 months, 1 year, custom range
 - **Factor Statistics**: Frequency, patterns, most common factors, consistency analysis
