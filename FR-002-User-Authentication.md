@@ -39,7 +39,7 @@ Users log in by entering their email and password. The system authenticates the 
 
 ### Sequence Diagram
 
-<img width="3420" height="4384" alt="FR002SequenceDiagramm" src="https://github.com/user-attachments/assets/e02ac562-3a7a-43e7-b00d-8dc792fa267f" />
+<img width="3420" height="2384" alt="FR002SequenceDiagramm" src="https://github.com/user-attachments/assets/e02ac562-3a7a-43e7-b00d-8dc792fa267f" />
 
 ## Special Requirements
 - Session tokens must use JWT with secure signing
