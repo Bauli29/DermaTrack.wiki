@@ -30,6 +30,9 @@ Users register by providing their email address and a secure password. The syste
 - **Passwords Don't Match**: System displays error and prompts user to re-enter passwords
 - **Email Already Exists**: System notifies user that email is already registered
 
+### Sequence Diagram
+<img width="3048" height="3810" alt="image" src="https://github.com/user-attachments/assets/8d4bb721-a8dc-4270-bc84-60d432d6f510" />
+
 ## Special Requirements
 - Email validation must follow RFC 5322 standard
 - Password must contain minimum 8 characters, mixed case, numbers, and special characters
