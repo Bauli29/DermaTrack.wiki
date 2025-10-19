@@ -44,6 +44,10 @@ Users access a calendar view showing their tracking history. Days with data entr
 - **No Data in Month**: Calendar displays without indicators
 - **Future Dates**: Clicking future dates shows message that entries can only be made for today or past
 
+### Sequence Diagram
+
+<img width="2756" height="1854" alt="FR006SequenceDiagramm" src="https://github.com/user-attachments/assets/fdcc7bad-2c9a-48dc-b924-8a81af66d407" />
+
 ## Special Requirements
 - **Visual Indicators**: Red dot or similar marker for days with entries
 - **Color Coding for Flare-ups**: 
