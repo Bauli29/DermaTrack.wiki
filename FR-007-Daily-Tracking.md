@@ -55,12 +55,13 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 
 ## Preconditions
 - User is logged in
+- Dashboard and Calendar is accesible
 - Daily Tracking page is accessible
 - Date for tracking is today or in the past
 
 ## Postconditions
 - Questionnaire data is saved to database
-- User is navigated to appropriate page based on action
+- User is navigated to appropriate page based on action (Discrad/Save)
 - Data is available for viewing in Timeline and Statistics
 
 ## Story Points

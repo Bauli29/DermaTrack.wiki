@@ -47,7 +47,8 @@ When users log in or navigate to the dashboard, the system displays an overview 
 
 ## Postconditions
 - User has overview of their tracking data
-- User can quickly navigate to other features
+- User can directly add a new entry
+- User can quickly navigate to other features through the header
 - Dashboard statistics are up-to-date
 
 ## Story Points

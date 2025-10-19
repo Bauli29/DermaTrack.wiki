@@ -59,8 +59,9 @@ Users access a calendar view showing their tracking history. Days with data entr
 - Timeline Visualization page is accessible
 
 ## Postconditions
-- User can view tracking history visually
+- User can view tracking history visually including the uploaded images
 - User can navigate to specific dates to view/edit data
+- User can add an entry for the current date
 - Calendar state is maintained during navigation
 
 ## Story Points

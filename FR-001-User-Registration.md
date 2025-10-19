@@ -43,8 +43,7 @@ Users register by providing their email address and a secure password. The syste
 
 ## Postconditions
 - User account is created in the system
-- Confirmation email is sent to user
-- User can log in after email confirmation
+- User can log in after email registeration
 
 ## Story Points
 [7, to be estimated by development team] 

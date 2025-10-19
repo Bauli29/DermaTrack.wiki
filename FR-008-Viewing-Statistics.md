@@ -56,7 +56,7 @@ Users access the statistics page to analyze their tracking data. They select a t
 
 ## Preconditions
 - User is logged in
-- User has tracking data in system
+- User has tracking data for at least 7 days in system
 - Viewing Statistics page is accessible
 
 ## Postconditions
