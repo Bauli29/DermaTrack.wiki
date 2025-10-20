@@ -8,7 +8,7 @@ Authenticated users can access their profile settings to view and update persona
 
 ## Mockup
 
-<img width="720" height="512" alt="FR003MockUp" src="https://github.com/user-attachments/assets/b733ac0d-ede4-4757-ac43-708582131b33" />
+<img width="720" height="512" alt="FR003MockUp" src="https://github.com/user-attachments/assets/846f7833-97b9-4292-b376-f21d546498a4" />
 
 ## Flow of Events
 
