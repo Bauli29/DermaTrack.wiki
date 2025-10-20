@@ -7,7 +7,8 @@ The system shall provide a daily questionnaire for tracking factors and symptoms
 Users complete a daily questionnaire to record factors (diet, stress, weather, medication, etc.) and symptom severity. They can upload images of their symptoms. After completing the form, users can save the data (navigates to calendar) or discard changes (returns to previous page).
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR007MockUp" src="https://github.com/user-attachments/assets/9f2e34a4-d2d0-4108-a958-53e7dae9e70d" />
 
 ## Flow of Events
 
