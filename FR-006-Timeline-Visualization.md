@@ -7,7 +7,8 @@ The system shall display a calendar view with visual indicators for data entries
 Users access a calendar view showing their tracking history. Days with data entries are marked with indicators (e.g., red dots), and days with flare-ups are color-coded by severity. Users can click on any date to view or edit that day's data.
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR006MockUp" src="https://github.com/user-attachments/assets/c24b30f6-161b-447a-b87b-74085ca915b7" />
 
 ## Flow of Events
 
