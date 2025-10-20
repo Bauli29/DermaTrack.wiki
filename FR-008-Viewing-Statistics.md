@@ -7,7 +7,8 @@ The system shall display statistical summaries with time period selection, showi
 Users access the statistics page to analyze their tracking data. They select a time period (e.g., last 30 days) and view comprehensive statistics about factors, symptoms, and correlations. Data is presented through charts, graphs, and summaries. Users can export data for external analysis.
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR008MockUp" src="https://github.com/user-attachments/assets/1328ab22-acf8-4905-b767-3e4c5c2b4287" />
 
 ## Flow of Events
 
