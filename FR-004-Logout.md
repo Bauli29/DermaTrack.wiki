@@ -7,7 +7,8 @@ The system shall allow users to securely log out from their account with session
 Users can log out from any page in the application. The system invalidates the session token on both server and client side, clears all session data, and redirects the user to the login page.
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR004MockUp" src="https://github.com/user-attachments/assets/8c058f66-82e1-4cb2-b999-3abf351a074f" />
 
 ## Flow of Events
 
