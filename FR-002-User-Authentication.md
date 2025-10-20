@@ -7,7 +7,8 @@ The system shall authenticate users via email/password with session management a
 Users log in by entering their email and password. The system authenticates the credentials, creates a secure session token, and grants access to the application. Users can optionally select "Remember Me" for persistent sessions or request a password reset if needed.
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR002MockUp" src="https://github.com/user-attachments/assets/d6bc4f07-5d36-4326-82b8-acb570b03031" />
 
 ## Flow of Events
 
