@@ -7,7 +7,8 @@ The system shall allow users to manage their personal information, passwords, an
 Authenticated users can access their profile settings to view and update personal information, change their password, or delete their account. All changes are validated before being saved to the database.
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR003MockUp" src="https://github.com/user-attachments/assets/b733ac0d-ede4-4757-ac43-708582131b33" />
 
 ## Flow of Events
 
