@@ -8,7 +8,7 @@ Users register by providing their email address and a secure password. The syste
 
 ## Mockup
 
-<img width="1440" height="1024" alt="FR001MockUp" src="https://github.com/user-attachments/assets/8f4f6c77-00ae-4c96-8822-4f4142489c30" />
+<img width="720" height="512" alt="FR001MockUp" src="https://github.com/user-attachments/assets/8f4f6c77-00ae-4c96-8822-4f4142489c30" />
 
 ## Flow of Events
 
