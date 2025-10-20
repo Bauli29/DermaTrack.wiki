@@ -7,7 +7,8 @@ The system shall provide a dashboard with data collection overview, quick entry 
 When users log in or navigate to the dashboard, the system displays an overview of their tracking journey including collection duration, quick access to create new entries, and a summary of 2-3 key statistics that provide insights into their condition patterns.
 
 ## Mockup
-[To be added - Link to UI mockup]
+
+<img width="720" height="512" alt="FR005MockUp" src="https://github.com/user-attachments/assets/0197275b-13e1-4336-ba59-4a893d365edb" />
 
 ## Flow of Events
 
