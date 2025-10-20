@@ -3,40 +3,26 @@
 ## Desktop Web Interface Mockups
 
 ### Dashboard/Home Page
-*[Placeholder - Insert desktop dashboard mockup here]*
+<img width="720" height="512" alt="FR005MockUp" src="https://github.com/user-attachments/assets/0197275b-13e1-4336-ba59-4a893d365edb" />
 
-**Key Elements:**
-- Navigation header with user profile
-- Quick stats overview
-- Recent photos timeline
-- Action buttons (Upload Photo, View Progress, Export Data)
+<img width="720" height="512" alt="FR007MockUp" src="https://github.com/user-attachments/assets/9f2e34a4-d2d0-4108-a958-53e7dae9e70d" />
+
 
 ### User Registration/Login
-*[Placeholder - Insert registration/login forms mockup here]*
+<img width="720" height="512" alt="FR001MockUp" src="https://github.com/user-attachments/assets/8f4f6c77-00ae-4c96-8822-4f4142489c30" />
 
-**Key Elements:**
-- Registration form with validation
-- Login form with "Remember Me" option
-- Password reset functionality
-- Email verification flow
+<img width="720" height="512" alt="FR002MockUp" src="https://github.com/user-attachments/assets/d6bc4f07-5d36-4326-82b8-acb570b03031" />
+
 
 ### Progress Timeline View
-*[Placeholder - Insert timeline view mockup here]*
-
-**Key Elements:**
-- Chronological photo display
-- Filtering options (date range, body area)
-- Comparison mode toggle
-- Export options
+<img width="720" height="512" alt="FR006MockUp" src="https://github.com/user-attachments/assets/c24b30f6-161b-447a-b87b-74085ca915b7" />
 
 ### User Profile Management
-*[Placeholder - Insert profile management mockup here]*
+<img width="720" height="512" alt="FR003MockUp" src="https://github.com/user-attachments/assets/846f7833-97b9-4292-b376-f21d546498a4" />
 
-**Key Elements:**
-- Personal information form
-- Privacy settings
-- Account preferences
-- Data export/deletion options
+### Statistics
+<img width="720" height="512" alt="FR008MockUp" src="https://github.com/user-attachments/assets/1328ab22-acf8-4905-b767-3e4c5c2b4287" />
+
 
 ---
 
