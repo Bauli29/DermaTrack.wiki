@@ -1,18 +1,33 @@
 # FR-007: Daily Tracking of Factors & Symptoms with a Questionnaire
 
-## Overview
-The system shall provide a daily questionnaire for tracking factors and symptoms with image upload and save/discard functionality.
+## 1. Introduction
 
-## Process
-Users complete a daily questionnaire to record factors (diet, stress, weather, medication, etc.) and symptom severity. They can upload images of their symptoms. After completing the form, users can save the data (navigates to calendar) or discard changes (returns to previous page).
+### 1.1 Purpose
+The purpose of this Use-Case Realization Specification is to document the implementation details, flows, and requirements for the daily tracking questionnaire functionality in the DermaTrack application.
 
-## Mockup
+### 1.2 Scope
+This Use-Case Realization Specification covers the FR-007 Daily Tracking use case from the DermaTrack Use Case Model. It affects the data entry interface, image upload services, form validation mechanisms, database storage, and the overall data collection workflow.
 
-<img width="720" height="512" alt="FR007MockUp" src="https://github.com/user-attachments/assets/9f2e34a4-d2d0-4108-a958-53e7dae9e70d" />
+### 1.3 Definitions, Acronyms, and Abbreviations
+- **Factor**: External or internal condition that may affect symptoms (diet, stress, weather, etc.)
+- **Symptom Severity**: Standardized measurement of symptom intensity
+- **Questionnaire**: Structured form for daily data entry
+- **Auto-save**: Automatic draft saving (future enhancement)
 
-## Flow of Events
+### 1.4 References
+- [3. Specific Requirements](3-Specific-Requirements)
+- [FR-005: Dashboard](FR-005-Dashboard)
+- [FR-006: Timeline Visualization](FR-006-Timeline-Visualization)
+- [FR-008: Viewing Statistics](FR-008-Viewing-Statistics)
+- DermaTrack Database Schema
+- DermaTrack UI Mockups (Appendix C)
 
-### Basic Flow - New Entry
+### 1.5 Overview
+The system shall provide a daily questionnaire for tracking factors and symptoms with image upload and save/discard functionality. This document is organized into three main sections: Introduction (current section), Flow (section 2) describing the data entry process flows and diagrams, and Derived Requirements (section 3) covering functional, non-functional, data validation, image handling, UI/UX, and performance requirements.
+
+## 2. Flow
+
+### 2.1 Basic Flow - New Entry
 1. User navigates to Daily Tracking page (from dashboard or calendar)
 2. System displays questionnaire with current/selected date
 3. User records factors (diet, stress, weather, medication, etc.)
@@ -24,7 +39,9 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 9. System navigates to Timeline Visualization (FR-006)
 10. Entry is saved
 
-### Alternative Flow - Edit Existing Entry
+### 2.2 Alternative Flows
+
+#### Edit Existing Entry
 1. User accesses Daily Tracking page with existing data
 2. System pre-fills form with existing data
 3. User modifies desired fields
@@ -33,7 +50,7 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 6. System navigates to Timeline Visualization
 7. Entry is updated
 
-### Alternative Flow - Discard Changes
+#### Discard Changes
 1. User is filling out questionnaire
 2. User clicks "Discard Changes" button
 3. System displays confirmation dialog
@@ -41,37 +58,84 @@ Users complete a daily questionnaire to record factors (diet, stress, weather, m
 5. System navigates back to previous page
 6. No data is saved
 
-### Alternative Flows
-- **Validation Error**: System highlights invalid fields and prompts correction
-- **Image Upload Failure**: System displays error and allows retry
-- **Incomplete Form**: System warns user before saving
+#### Validation Error
+System highlights invalid fields and prompts correction
 
-### Sequence Diagram
+#### Image Upload Failure
+System displays error and allows retry
+
+#### Incomplete Form
+System warns user before saving (optional fields may be empty)
+
+### 2.3 Sequence Diagram
 
 <img width="2424" height="1886" alt="FR007SequenceDiagramm" src="https://github.com/user-attachments/assets/73f60dea-8fef-46a2-a41b-9a13dae0d5aa" />
 
-
-## Special Requirements
-- **Trackable Factors**: Diet, stress level, weather conditions, medication, sleep quality, physical activity, environmental factors, custom factors
-- **Symptom Severity Scale**: 0-10 numeric scale or categorical (None, Mild, Moderate, Severe)
-- **Image Upload**: Support JPEG, PNG; max 5 images per entry; max 5MB per image
-- **Timestamp**: All entries stored with precise timestamp
-- Form must be accessible and user-friendly
-- Auto-save draft functionality (optional enhancement)
-
-## Preconditions
+### 2.4 Preconditions
 - User is logged in
-- Dashboard and Calendar is accesible
+- Dashboard and Calendar is accessible
 - Daily Tracking page is accessible
 - Date for tracking is today or in the past
+- Browser supports file upload
 
-## Postconditions
+### 2.5 Postconditions
 - Questionnaire data is saved to database
-- User is navigated to appropriate page based on action (Discrad/Save)
+- User is navigated to appropriate page based on action (Discard/Save)
 - Data is available for viewing in Timeline and Statistics
+- Images are stored securely
+
+## 3. Derived Requirements
+
+### 3.1 Functional Requirements
+- **Trackable Factors**: Diet, stress level, weather conditions, medication, sleep quality, custom factors (tbc by the Team)
+- **Symptom Severity Scale**: 0-10 numeric scale or categorical (None, Mild, Moderate, Severe)
+- **Image Upload**: Support JPEG, PNG; max 5 images per entry; max 5MB per image
+- **Timestamp**: All entries stored with precise timestamp (date + time)
+- Form must support both new entries and editing existing entries
+- Discard button must show confirmation dialog
+
+### 3.2 Non-Functional Requirements
+- Form must load within 1 second
+- Image upload must provide progress indicator
+- Save operation must complete within 2 seconds
+- Auto-save draft functionality (optional enhancement)
+
+### 3.3 Data Validation Requirements
+- Date must not be in the future
+- Symptom severity must be within valid range (0-10)
+- Image file size validation (max 5MB per image)
+- Image format validation (JPEG, PNG only)
+- Factor values must be within acceptable ranges
+- Required fields must be completed before save
+
+### 3.4 Image Handling Requirements
+- Images must be compressed before upload (if > 2MB)
+- Images must be stored securely with encryption
+- Image metadata (EXIF) must be stripped for privacy
+- Thumbnail generation for display in timeline
+- Support for image deletion/replacement
+- Alt text generation for accessibility
+
+### 3.5 UI/UX Requirements
+- Form must be accessible and user-friendly
+- Clear indication of required vs. optional fields
+- Real-time validation feedback
+- Mobile-responsive design
+- Clear visual grouping of related fields
+- Accessible design 
+
+### 3.6 Performance Requirements
+- Form rendering: < 1 second
+- Image upload: < 5 seconds per image
+- Save operation: < 2 seconds
+- Validation feedback: real-time (< 100ms)
+
+## Mockup
+
+<img width="720" height="512" alt="FR007MockUp" src="https://github.com/user-attachments/assets/9f2e34a4-d2d0-4108-a958-53e7dae9e70d" />
 
 ## Story Points
-[8, to be estimated by development team]
+8
 
 ## Related Use Cases
 - [FR-005: Dashboard](FR-005-Dashboard)

@@ -1,18 +1,29 @@
 # FR-002: User Authentication
 
-## Overview
-The system shall authenticate users via email/password with session management and password reset functionality.
+## 1. Introduction
 
-## Process
-Users log in by entering their email and password. The system authenticates the credentials, creates a secure session token, and grants access to the application. Users can optionally select "Remember Me" for persistent sessions or request a password reset if needed.
+### 1.1 Purpose
+The purpose of this Use-Case Realization Specification is to document the implementation details, flows, and requirements for the user authentication functionality in the DermaTrack application.
 
-## Mockup
+### 1.2 Scope
+This Use-Case Realization Specification covers the FR-002 User Authentication use case from the DermaTrack Use Case Model. It affects the authentication system, session management, password recovery features, and overall security infrastructure of the application.
 
-<img width="720" height="512" alt="FR002MockUp" src="https://github.com/user-attachments/assets/d6bc4f07-5d36-4326-82b8-acb570b03031" />
+### 1.3 Definitions, Acronyms, and Abbreviations
 
-## Flow of Events
 
-### Basic Flow - Login
+### 1.4 References
+- [3. Specific Requirements](3-Specific-Requirements)
+- [FR-001: User Registration](FR-001-User-Registration)
+- [FR-004: Logout](FR-004-Logout)
+- DermaTrack Security Architecture Document
+- DermaTrack UI Mockups (Appendix C)
+
+### 1.5 Overview
+The system shall authenticate users via email/password with session management and password reset functionality. This document is organized into three main sections: Introduction (current section), Flow (section 2) describing the authentication process flows and diagrams, and Derived Requirements (section 3) covering functional, non-functional, security, and UI/UX requirements.
+
+## 2. Flow
+
+### 2.1 Basic Flow - Login
 1. User navigates to login page
 2. User enters email address
 3. User enters password
@@ -23,7 +34,9 @@ Users log in by entering their email and password. The system authenticates the 
 8. System redirects user to dashboard
 9. User is logged in
 
-### Alternative Flow - Password Reset
+### 2.2 Alternative Flows
+
+#### Password Reset
 1. User clicks "Forgot Password" link
 2. User enters email address
 3. System sends password reset email
@@ -33,33 +46,55 @@ Users log in by entering their email and password. The system authenticates the 
 7. System updates password
 8. User is redirected to login page
 
-### Alternative Flows
-- **Invalid Credentials**: System displays error message, user can retry
-- **Account Not Activated**: System notifies user to confirm email first
-- **Reset Link Expired**: System prompts user to request new reset link
+#### Invalid Credentials
+System displays error message, user can retry
 
-### Sequence Diagram
+#### Account Not Activated
+System notifies user to confirm email first
+
+#### Reset Link Expired
+System prompts user to request new reset link
+
+### 2.3 Sequence Diagram
 
 <img width="3420" height="2384" alt="FR002SequenceDiagramm" src="https://github.com/user-attachments/assets/e02ac562-3a7a-43e7-b00d-8dc792fa267f" />
 
-## Special Requirements
-- Session tokens must use JWT with secure signing
-- Session timeout: 24 hours (or 30 days with "Remember Me")
-- Password reset links must expire after 1 hour
-- Maximum 5 failed login attempts before temporary lockout (15 minutes)
-
-## Preconditions
+### 2.4 Preconditions
 - User has a registered and activated account
 - Login page is accessible
 - For password reset: User has access to registered email
 
-## Postconditions
+### 2.5 Postconditions
 - User is authenticated and has valid session token
 - User can access protected pages
 - Session is logged for security audit
 
+## 3. Derived Requirements
+
+### 3.1 Functional Requirements
+- Session timeout: 24 hours 
+- Password reset links must expire after 1 hour
+
+### 3.2 Non-Functional Requirements
+- Login process must complete within 1 second
+- System must support 1000 concurrent authentication requests
+- Password reset email must be sent within 30 seconds
+
+### 3.3 Security Requirements
+- All authentication endpoints must use HTTPS
+- Protection against brute force attacks
+
+### 3.4 UI/UX Requirements
+- Clear feedback for authentication errors (without revealing account existence)
+- Password visibility toggle
+- Accessible form design
+
+## Mockup
+
+<img width="720" height="512" alt="FR002MockUp" src="https://github.com/user-attachments/assets/d6bc4f07-5d36-4326-82b8-acb570b03031" />
+
 ## Story Points
-[8, to be estimated by development team]
+8
 
 ## Related Use Cases
 - [FR-001: User Registration](FR-001-User-Registration)
