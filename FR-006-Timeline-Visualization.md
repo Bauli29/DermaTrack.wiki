@@ -67,7 +67,7 @@ Clicking future dates shows message that entries can only be made for today or p
 
 ### 2.3 Sequence Diagram
 
-<img width="2756" height="1254" alt="FR006SequenceDiagramm" src="https://github.com/user-attachments/assets/fdcc7bad-2c9a-48dc-b924-8a81af66d407" />
+<img width="2756" height="1254" alt="FR006SequenceDiagramm" src="Images/FR006SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is logged in
@@ -111,7 +111,7 @@ Clicking future dates shows message that entries can only be made for today or p
 
 ## Mockup
 
-<img width="720" height="512" alt="FR006MockUp" src="https://github.com/user-attachments/assets/c24b30f6-161b-447a-b87b-74085ca915b7" />
+<img width="720" height="512" alt="FR006MockUp" src="Images/FR006MockUp.png" />
 
 ## Story Points
 9

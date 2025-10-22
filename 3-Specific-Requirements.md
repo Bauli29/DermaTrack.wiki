@@ -2,7 +2,7 @@
 
 ## 3.1 Functionality
 
-<img width="470" height="500" alt="Use Case Diagram Improved" src="https://github.com/user-attachments/assets/83ea2cfa-da05-4c46-a7ab-1f9a71613688" />
+<img width="470" height="500" alt="Use Case Diagram" src="Images/UseCaseDiagram.png" />
 
 ### 3.1.1 User Registration and Authentication
 

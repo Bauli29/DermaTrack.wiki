@@ -69,7 +69,7 @@ System warns user before saving (optional fields may be empty)
 
 ### 2.3 Sequence Diagram
 
-<img width="2424" height="1886" alt="FR007SequenceDiagramm" src="https://github.com/user-attachments/assets/73f60dea-8fef-46a2-a41b-9a13dae0d5aa" />
+<img width="2424" height="1886" alt="FR007SequenceDiagramm" src="Images/FR007SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is logged in
@@ -132,7 +132,7 @@ System warns user before saving (optional fields may be empty)
 
 ## Mockup
 
-<img width="720" height="512" alt="FR007MockUp" src="https://github.com/user-attachments/assets/9f2e34a4-d2d0-4108-a958-53e7dae9e70d" />
+<img width="720" height="512" alt="FR007MockUp" src="Images/FR007MockUp.png" />
 
 ## Story Points
 8

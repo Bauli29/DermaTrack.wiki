@@ -68,7 +68,7 @@ System notifies user if trying to change to existing email
 
 ### 2.3 Sequence Diagram
 
-<img width="2788" height="2462" alt="FR003SequenceDiagramm" src="https://github.com/user-attachments/assets/8147cc56-dc76-45ed-94bd-8b695c30ba44" />
+<img width="2788" height="2462" alt="FR003SequenceDiagramm" src="Images/FR003SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is logged in
@@ -107,7 +107,7 @@ System notifies user if trying to change to existing email
 
 ## Mockup
 
-<img width="720" height="512" alt="FR003MockUp" src="https://github.com/user-attachments/assets/846f7833-97b9-4292-b376-f21d546498a4" />
+<img width="720" height="512" alt="FR003MockUp" src="Images/FR003MockUp.png" />
 
 ## Story Points
 5

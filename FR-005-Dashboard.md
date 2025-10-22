@@ -50,7 +50,7 @@ Dashboard highlights days without entries
 
 ### 2.3 Sequence Diagram
 
-<img width="2744" height="1062" alt="FR005SequenceDiagramm" src="https://github.com/user-attachments/assets/00f086f4-c23a-4dab-a225-5b2e34b1f990" />
+<img width="2744" height="1062" alt="FR005SequenceDiagramm" src="Images/FR005SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is logged in
@@ -94,7 +94,7 @@ Dashboard highlights days without entries
 
 ## Mockup
 
-<img width="720" height="512" alt="FR005MockUp" src="https://github.com/user-attachments/assets/0197275b-13e1-4336-ba59-4a893d365edb" />
+<img width="720" height="512" alt="FR005MockUp" src="Images/FR005MockUp.png" />
 
 ## Story Points
 8

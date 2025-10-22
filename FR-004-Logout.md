@@ -42,7 +42,7 @@ System clears client data locally and attempts server invalidation in background
 
 ### 2.3 Sequence Diagram
 
-<img width="2400" height="1288" alt="FR004SequenceDiagramm" src="https://github.com/user-attachments/assets/fe8d18fe-a175-4e31-88f5-679d47ec78bf" />
+<img width="2400" height="1288" alt="FR004SequenceDiagramm" src="Images/FR004SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is logged in
@@ -79,7 +79,7 @@ System clears client data locally and attempts server invalidation in background
 
 ## Mockup
 
-<img width="720" height="512" alt="FR004MockUp" src="https://github.com/user-attachments/assets/8c058f66-82e1-4cb2-b999-3abf351a074f" />
+<img width="720" height="512" alt="FR004MockUp" src="Images/FR004MockUp.png" />
 
 ## Story Points
 2

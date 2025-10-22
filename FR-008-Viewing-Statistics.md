@@ -67,7 +67,7 @@ System warns that correlations may not be meaningful (minimum 7 data points reco
 
 ### 2.3 Sequence Diagram
 
-<img width="2806" height="1290" alt="FR008SequenceDiagramm" src="https://github.com/user-attachments/assets/2406f0fc-c689-4e90-a63e-6df3224775aa" />
+<img width="2806" height="1290" alt="FR008SequenceDiagramm" src="Images/FR008SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is logged in
@@ -126,7 +126,7 @@ System warns that correlations may not be meaningful (minimum 7 data points reco
 
 ## Mockup
 
-<img width="720" height="512" alt="FR008MockUp" src="https://github.com/user-attachments/assets/1328ab22-acf8-4905-b767-3e4c5c2b4287" />
+<img width="720" height="512" alt="FR008MockUp" src="Images/FR008MockUp.png" />
 
 ## Story Points
 12

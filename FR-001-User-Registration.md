@@ -51,7 +51,7 @@ System displays error and prompts user to re-enter passwords
 System notifies user that email is already registered
 
 ### 2.3 Sequence Diagram
-<img width="3048" height="1310" alt="FR001SequenceDiagramm" src="https://github.com/user-attachments/assets/d9293dc1-9926-41c6-a66e-36abd7944509" />
+<img width="3048" height="1310" alt="FR001SequenceDiagramm" src="Images/FR001SequenceDiagramm.png" />
 
 ### 2.4 Preconditions
 - User is not currently logged in
@@ -87,7 +87,7 @@ System notifies user that email is already registered
 
 ## Mockup
 
-<img width="720" height="512" alt="FR001MockUp" src="https://github.com/user-attachments/assets/8f4f6c77-00ae-4c96-8822-4f4142489c30" />
+<img width="720" height="512" alt="FR001MockUp" src="Images/FR001MockUp.png" />
 
 ## Story Points
 7
