@@ -57,7 +57,8 @@ System prompts user to request new reset link
 
 ### 2.3 Sequence Diagram
 
-<img width="3420" height="2384" alt="FR002SequenceDiagramm" src="https://github.com/user-attachments/assets/e02ac562-3a7a-43e7-b00d-8dc792fa267f" />
+<img width="3122" height="2246" alt="FR002SequenceDiagramm" src="https://github.com/user-attachments/assets/2fe36e50-4b29-4b52-8035-8801de34982a" />
+
 
 ### 2.4 Preconditions
 - User has a registered and activated account
