@@ -67,7 +67,6 @@ System rejects password change attempt
 System notifies user if trying to change to existing email
 
 ### 2.3 Sequence Diagram
-<img width="2732" height="2482" alt="FR003SequenceDiagramm" src="https://github.com/user-attachments/assets/a4028387-9004-4325-86c5-6d7e43106436" />
 
 <img width="2788" height="2462" alt="FR003SequenceDiagramm" src="Images/FR003SequenceDiagramm.png" />
 
