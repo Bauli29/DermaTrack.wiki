@@ -81,6 +81,36 @@ System warns that correlations may not be meaningful (minimum 7 data points reco
 - User can export data if desired
 - User understanding of triggers/relievers is enhanced
 
+### 2.6 Activity Diagram
+
+```mermaid
+flowchart TD
+A(["User opens the Viewing Statistics page"]) --> B["User sees a time period selector with default set to last 30 days"]
+B --> C["User views factor statistics"]
+C --> D["User views symptom statistics"]
+D --> E["User views correlation insights"]
+E --> F["User sees generated charts and graphs"]
+F --> Fork1["Fork: User actions in parallel"]
+Fork1 --> H["User selects a different time period"] & J["User clicks the Export button"] & N["User applies filters for specific factors or symptoms"]
+H --> I["Charts and statistics update automatically"]
+I --> Join1["Join: Updated view"]
+J --> K["User chooses export format such as CSV, PDF, or PNG"]
+K --> L["Exported file downloads to the device"]
+L --> Join1
+N --> O["Filtered results and charts are displayed"]
+O --> Join1
+Join1 --> G(["End - User sees complete statistics overview"])
+n1["Stop"] --> A
+G --> n3["Untitled Node"]
+Fork1@{ shape: fork}
+Join1@{ shape: fork}
+n1@{ shape: start}
+n3@{ shape: fr-circ}
+Fork1:::Class_02
+Join1:::Class_02
+classDef Class_02 fill:#000000
+```
+
 ## 3. Derived Requirements
 
 ### 3.1 Functional Requirements

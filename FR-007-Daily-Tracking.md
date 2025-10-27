@@ -84,6 +84,42 @@ System warns user before saving (optional fields may be empty)
 - Data is available for viewing in Timeline and Statistics
 - Images are stored securely
 
+### 2.6 Activity Diagram
+
+```mermaid
+flowchart TD
+n1["Start"] --> A(["User opens Daily Tracking page"])
+A --> B["Sees questionnaire with current or selected date"]
+B --> K{"Existing entry for this date?"}
+K -- Yes --> L["Sees pre-filled form with existing data"]
+L --> M["User edits one or more fields"]
+M --> C["User records daily factors such as diet, stress, weather, and medication"]
+K -- No --> C
+C --> Fork1["Fork: Parallel User Actions"]
+Fork1 --> D["User logs symptom severity using a standardized scale"] & N["User clicks Discard Changes button"]
+D --> E["User optionally uploads symptom images"]
+E --> F["User clicks Save button"]
+F --> H["Entry is confirmed and saved"]
+H --> I["User is redirected to the Timeline Visualization"]
+I --> J(["End: Entry saved successfully"])
+J --> Join1["Join: Return to previous page"]
+N --> O["Confirmation dialog is shown"]
+O --> P{"User confirms discard?"}
+P -- Yes --> Join1
+P -- No --> R["User continues editing"]
+R --> C
+Join1 --> Q["User returns to previous page"]
+Q --> n2["Untitled Node"]
+n1@{ shape: start}
+Fork1@{ shape: fork}
+Join1@{ shape: fork}
+n2@{ shape: fr-circ}
+style n1 fill:#000000
+style Fork1 fill:#000000
+style Join1 fill:#000000
+style n2 stroke:#000000
+```
+
 ## 3. Derived Requirements
 
 ### 3.1 Functional Requirements

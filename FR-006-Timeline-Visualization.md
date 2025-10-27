@@ -80,6 +80,46 @@ Clicking future dates shows message that entries can only be made for today or p
 - User can add an entry for the current date
 - Calendar state is maintained during navigation
 
+### 2.6 Activity Diagram
+
+```mermaid
+flowchart TD
+A(["User opens DermaTrack"]) --> B["Sees Monthly Timeline"]
+B --> C{"Data logged this month?"}
+C -- No --> D["Empty timeline with “No entries yet” message"]
+D --> AE["User taps “Add Entry” button"]
+AE --> AF["User adds first entry for the month"]
+AF --> E["Calendar with colored indicators for each day"]
+C -- Yes --> E
+E --> Fork1["Fork: User actions in parallel"]
+Fork1 --> F["User taps “Next” or “Previous” month"] & H["User taps on a specific date"] & P["User taps “Add Entry” from the calendar screen"]
+F --> G["Calendar updates to show the selected month"]
+G --> Join1["Join: Updated Calendar View"]
+H --> I{"Is the date in the future?"}
+I -- Yes --> J["Message appears: “You can’t add entries for future dates.”"]
+J --> Join1
+I -- No --> K{"Is it today’s date?"}
+K -- Yes --> L["Show “Add Entry” or “Edit Entry” buttons"]
+L --> Join1
+K -- No --> M["Daily summary opens for that date"]
+M --> N["User views or edits logged symptoms, notes, and factors"]
+N --> Join1
+P --> Q["Entry form opens for today’s date"]
+Q --> R["User saves new entry"]
+R --> Join1
+Join1 --> S(["User sees updated calendar with new indicators"])
+S --> n1["Untitled Node"]
+n2["Small Circle"] --> A
+Fork1@{ shape: fork}
+Join1@{ shape: fork}
+n1@{ shape: fr-circ}
+n2@{ shape: sm-circ}
+style Fork1 fill:#000000
+style Join1 fill:#000000
+style n1 stroke:#000000
+style n2 fill:#000000,stroke:#000000
+```
+
 ## 3. Derived Requirements
 
 ### 3.1 Functional Requirements
