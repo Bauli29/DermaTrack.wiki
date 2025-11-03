@@ -6,6 +6,7 @@ This appendix shows the high-level structure of DermaTrack's backend and fronten
 - How data flows through the system
 
 The design follows SOLID principles to ensure the code stays maintainable and testable, especially SRP (Single Responsibility), DIP (Dependency Inversion), and OCP (Open/Closed).
+
 ---
 
 ## Backend Class Diagram (Spring Boot)
