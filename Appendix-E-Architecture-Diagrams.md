@@ -9,399 +9,379 @@ This appendix documents the proposed class and component diagrams for the DermaT
 ## Backend Class Diagram (Spring Boot)
 
 ```mermaid
+---
+config:
+  layout: elk
+---
 classDiagram
-  direction LR
-
-  %% Base and Enums
-  class Auditable {
-    +createdAt: Instant
-    +updatedAt: Instant
-    +deletedAt: Instant
-  }
-  <<Base>> Auditable
-
-  class Role
-  <<enum>> Role
-
-  class SeverityScale
-  <<enum>> SeverityScale
-
-  %% Core Entities
-  class User {
-    +id: UUID
-    +email: String
-    +passwordHash: String
-    +status: String
-    +role: Role
-    +emailVerifiedAt: Instant
-    +lastLoginAt: Instant
-    +failedLoginCount: int
-    +locale: String
-  }
-  <<Entity>> User
-  User --|> Auditable
-
-  class Profile {
-    +id: UUID
-    +firstName: String
-    +lastName: String
-    +timezone: String
-    +preferences: Map~String,String~
-    +birthDate: LocalDate
-    +avatarUrl: String
-  }
-  <<Entity>> Profile
-  Profile --|> Auditable
-
-  class DailyEntry {
-    +id: UUID
-    +date: LocalDate
-    +notes: String
-    +timezoneOffset: int
-    +isDraft: boolean
-  }
-  <<Entity>> DailyEntry
-  DailyEntry --|> Auditable
-
-  class Factor {
-    +id: UUID
-    +name: String
-    +description: String
-    +isCustom: boolean
-  }
-  <<Entity>> Factor
-  Factor --|> Auditable
-
-  class Symptom {
-    +id: UUID
-    +name: String
-    +description: String
-    +isCustom: boolean
-  }
-  <<Entity>> Symptom
-  Symptom --|> Auditable
-
-  class Photo {
-    +id: UUID
-    +url: String
-    +storageKey: String
-    +mimeType: String
-    +fileSize: long
-    +checksum: String
-    +width: int
-    +height: int
-    +orientation: int
-    +uploadedAt: Instant
-    +exifStripped: boolean
-  }
-  <<Entity>> Photo
-  Photo --|> Auditable
-
-  class BodyArea {
-    +id: UUID
-    +code: String
-    +name: String
-    +slug: String
-  }
-  <<Entity>> BodyArea
-  BodyArea --|> Auditable
-
-  %% Link Entities for m:n with attributes
-  class DailyEntrySymptom {
-    +id: UUID
-    +severity: int
-    +scale: SeverityScale
-    +note: String
-  }
-  <<Entity>> DailyEntrySymptom
-  DailyEntrySymptom --|> Auditable
-
-  class DailyEntryFactor {
-    +id: UUID
-    +value: int
-    +unit: String
-    +note: String
-  }
-  <<Entity>> DailyEntryFactor
-  DailyEntryFactor --|> Auditable
-
-  %% Token Entities (verification, password reset, refresh)
-  class VerificationToken {
-    +id: UUID
-    +token: String
-    +expiresAt: Instant
-    +usedAt: Instant
-  }
-  <<Entity>> VerificationToken
-
-  class PasswordResetToken {
-    +id: UUID
-    +token: String
-    +expiresAt: Instant
-    +usedAt: Instant
-  }
-  <<Entity>> PasswordResetToken
-
-  class RefreshToken {
-    +id: UUID
-    +token: String
-    +expiresAt: Instant
-    +ipAddress: String
-    +userAgent: String
-    +revoked: boolean
-  }
-  <<Entity>> RefreshToken
-
-  %% Relationships
-  User "1" -- "1" Profile : has
-  User "1" -- "*" DailyEntry : owns
-  DailyEntry "1" -- "*" Photo : photos
-  Photo "*" -- "1" BodyArea : locatedAt
-  %% Associations modeled via link entities
-  DailyEntry "1" -- "*" DailyEntrySymptom : symptomValues
-  Symptom "1" -- "*" DailyEntrySymptom : forSymptom
-  DailyEntry "1" -- "*" DailyEntryFactor : factorValues
-  Factor "1" -- "*" DailyEntryFactor : forFactor
-  %% BodyArea hierarchy
-  BodyArea "1" -- "*" BodyArea : children
-  %% Tokens belong to User
-  User "1" -- "*" VerificationToken : verifies
-  User "1" -- "*" PasswordResetToken : resets
-  User "1" -- "*" RefreshToken : refreshes
-
-  %% Constraints / Notes
-  note for DailyEntry "Unique per (User, date)"
-
-  %% Repositories (DIP)
-  class UserRepository
-  <<Repository>> UserRepository
-  class ProfileRepository
-  <<Repository>> ProfileRepository
-  class DailyEntryRepository
-  <<Repository>> DailyEntryRepository
-  class FactorRepository
-  <<Repository>> FactorRepository
-  class SymptomRepository
-  <<Repository>> SymptomRepository
-  class PhotoRepository
-  <<Repository>> PhotoRepository
-  class BodyAreaRepository
-  <<Repository>> BodyAreaRepository
-
-  UserRepository ..> User
-  ProfileRepository ..> Profile
-  DailyEntryRepository ..> DailyEntry
-  FactorRepository ..> Factor
-  SymptomRepository ..> Symptom
-  PhotoRepository ..> Photo
-  BodyAreaRepository ..> BodyArea
-  %% Repositories for link/token entities
-  class DailyEntrySymptomRepository
-  <<Repository>> DailyEntrySymptomRepository
-  class DailyEntryFactorRepository
-  <<Repository>> DailyEntryFactorRepository
-  class VerificationTokenRepository
-  <<Repository>> VerificationTokenRepository
-  class PasswordResetTokenRepository
-  <<Repository>> PasswordResetTokenRepository
-  class RefreshTokenRepository
-  <<Repository>> RefreshTokenRepository
-
-  DailyEntrySymptomRepository ..> DailyEntrySymptom
-  DailyEntryFactorRepository ..> DailyEntryFactor
-  VerificationTokenRepository ..> VerificationToken
-  PasswordResetTokenRepository ..> PasswordResetToken
-  RefreshTokenRepository ..> RefreshToken
-
-  %% Services (Interfaces + Implementierungen)
-  class AuthService
-  <<interface>> AuthService
-  class AuthServiceImpl
-  <<Service>> AuthServiceImpl
-
-  class ProfileService
-  <<interface>> ProfileService
-  class ProfileServiceImpl
-  <<Service>> ProfileServiceImpl
-
-  class TrackingService
-  <<interface>> TrackingService
-  class TrackingServiceImpl
-  <<Service>> TrackingServiceImpl
-
-  class DailyEntryQueryService
-  <<interface>> DailyEntryQueryService
-  class DailyEntryQueryServiceImpl
-  <<Service>> DailyEntryQueryServiceImpl
-  DailyEntryQueryService <|.. DailyEntryQueryServiceImpl
-
-  class StatsService
-  <<interface>> StatsService
-  class StatsServiceImpl
-  <<Service>> StatsServiceImpl
-
-  AuthService <|.. AuthServiceImpl
-  ProfileService <|.. ProfileServiceImpl
-  TrackingService <|.. TrackingServiceImpl
-  StatsService <|.. StatsServiceImpl
-
-  AuthServiceImpl ..> UserRepository
-  AuthServiceImpl ..> EmailSender
-  AuthServiceImpl ..> TokenService
-  AuthServiceImpl ..> PasswordHasher
-  AuthServiceImpl ..> VerificationTokenRepository
-  AuthServiceImpl ..> PasswordResetTokenRepository
-  AuthServiceImpl ..> RefreshTokenRepository
-
-  TrackingServiceImpl ..> DailyEntryRepository
-  TrackingServiceImpl ..> FactorRepository
-  TrackingServiceImpl ..> SymptomRepository
-  TrackingServiceImpl ..> PhotoRepository
-  TrackingServiceImpl ..> BodyAreaRepository
-  TrackingServiceImpl ..> PhotoStorage
-  TrackingServiceImpl ..> DailyEntrySymptomRepository
-  TrackingServiceImpl ..> DailyEntryFactorRepository
-  TrackingServiceImpl ..> ImageProcessor
-
-  DailyEntryQueryServiceImpl ..> DailyEntryRepository
-  DailyEntryQueryServiceImpl ..> DailyEntrySymptomRepository
-  DailyEntryQueryServiceImpl ..> DailyEntryFactorRepository
-
-  StatsServiceImpl ..> DailyEntryRepository
-  StatsServiceImpl ..> StatsCalculator
-
-  %% Strategy / Utilities
-  class StatsCalculator
-  <<interface>> StatsCalculator
-  class AvgSeverityCalculator
-  <<Concrete>> AvgSeverityCalculator
-  class FactorCorrelationCalculator
-  <<Concrete>> FactorCorrelationCalculator
-  StatsCalculator <|.. AvgSeverityCalculator
-  StatsCalculator <|.. FactorCorrelationCalculator
-
-  class EmailSender
-  <<interface>> EmailSender
-  class SmtpEmailSender
-  <<Concrete>> SmtpEmailSender
-  EmailSender <|.. SmtpEmailSender
-
-  class TokenService
-  <<interface>> TokenService
-  class JwtTokenService
-  <<Concrete>> JwtTokenService
-  TokenService <|.. JwtTokenService
-
-  class PasswordHasher
-  <<interface>> PasswordHasher
-  class BCryptPasswordHasher
-  <<Concrete>> BCryptPasswordHasher
-  PasswordHasher <|.. BCryptPasswordHasher
-
-  class PhotoStorage
-  <<interface>> PhotoStorage
-  class S3PhotoStorage
-  <<Concrete>> S3PhotoStorage
-  PhotoStorage <|.. S3PhotoStorage
-
-  %% Image processing pipeline
-  class ImageProcessor
-  <<interface>> ImageProcessor
-  class DefaultImageProcessor
-  <<Concrete>> DefaultImageProcessor
-  ImageProcessor <|.. DefaultImageProcessor
-
-  %% Security
-  class SecurityConfig
-  <<Config>> SecurityConfig
-  class JwtAuthFilter
-  <<Filter>> JwtAuthFilter
-  SecurityConfig ..> JwtAuthFilter
-  JwtAuthFilter ..> TokenService
-
-  %% Controllers + DTOs
-  class AuthController
-  <<Controller>> AuthController
-  class ProfileController
-  <<Controller>> ProfileController
-  class TrackingController
-  <<Controller>> TrackingController
-  class StatsController
-  <<Controller>> StatsController
-
-  AuthController ..> AuthService : uses
-  ProfileController ..> ProfileService : uses
-  ProfileServiceImpl ..> ProfileRepository
-  TrackingController ..> TrackingService : uses
-  StatsController ..> StatsService : uses
-  StatsController ..> DailyEntryQueryService : reads
-
-  class RegistrationRequest {
-    +email: String
-    +password: String
-  }
-  <<DTO>> RegistrationRequest
-
-  class LoginRequest {
-    +email: String
-    +password: String
-  }
-  <<DTO>> LoginRequest
-
-  class ProfileUpdateRequest {
-    +firstName: String
-    +lastName: String
-    +timezone: String
-    +avatarUrl: String
-  }
-  <<DTO>> ProfileUpdateRequest
-  ProfileController ..> ProfileUpdateRequest : consumes
-
-  class AuthResponse {
-    +accessToken: String
-    +refreshToken: String
-    +userId: UUID
-  }
-  <<DTO>> AuthResponse
-  AuthController ..> AuthResponse : returns
-
-  class PhotoPayload {
-    +url: String
-    +bodyAreaId: UUID
-  }
-  <<DTO>> PhotoPayload
-
-  class DailyEntryRequest {
-    +date: LocalDate
-    +symptoms: Map~String,int~
-    +factors: Map~String,int~
-    +photos: List~PhotoPayload~
-  }
-  <<DTO>> DailyEntryRequest
-
-  class PagedResult~T~ {
-    +items: List~T~
-    +total: long
-    +page: int
-    +size: int
-  }
-  <<DTO>> PagedResult~T~
-
-  class DateRange {
-    +from: LocalDate
-    +to: LocalDate
-  }
-  <<DTO>> DateRange
-  TrackingController ..> DateRange : query
-
-  class StatsResponse {
-    +metrics: Map~String,double~
-  }
-  <<DTO>> StatsResponse
+direction LR
+    class Auditable {
+	    +createdAt: Instant
+	    +updatedAt: Instant
+	    +deletedAt: Instant
+    }
+    class Role {
+    }
+    class SeverityScale {
+    }
+    class User {
+	    +id: UUID
+	    +email: String
+	    +passwordHash: String
+	    +status: String
+	    +role: Role
+	    +emailVerifiedAt: Instant
+	    +lastLoginAt: Instant
+	    +failedLoginCount: int
+	    +locale: String
+    }
+    class Profile {
+	    +id: UUID
+	    +firstName: String
+	    +lastName: String
+	    +timezone: String
+	    +preferences: Map~String,String~
+	    +birthDate: LocalDate
+	    +avatarUrl: String
+    }
+    class DailyEntry {
+	    +id: UUID
+	    +date: LocalDate
+	    +notes: String
+	    +timezoneOffset: int
+	    +isDraft: boolean
+    }
+    class Factor {
+	    +id: UUID
+	    +name: String
+	    +description: String
+	    +isCustom: boolean
+    }
+    class Symptom {
+	    +id: UUID
+	    +name: String
+	    +description: String
+	    +isCustom: boolean
+    }
+    class Photo {
+	    +id: UUID
+	    +url: String
+	    +storageKey: String
+	    +mimeType: String
+	    +fileSize: long
+	    +checksum: String
+	    +width: int
+	    +height: int
+	    +orientation: int
+	    +uploadedAt: Instant
+	    +exifStripped: boolean
+    }
+    class BodyArea {
+	    +id: UUID
+	    +code: String
+	    +name: String
+	    +slug: String
+    }
+    class DailyEntrySymptom {
+	    +id: UUID
+	    +severity: int
+	    +scale: SeverityScale
+	    +note: String
+    }
+    class DailyEntryFactor {
+	    +id: UUID
+	    +value: int
+	    +unit: String
+	    +note: String
+    }
+    class VerificationToken {
+	    +id: UUID
+	    +token: String
+	    +expiresAt: Instant
+	    +usedAt: Instant
+    }
+    class PasswordResetToken {
+	    +id: UUID
+	    +token: String
+	    +expiresAt: Instant
+	    +usedAt: Instant
+    }
+    class RefreshToken {
+	    +id: UUID
+	    +token: String
+	    +expiresAt: Instant
+	    +ipAddress: String
+	    +userAgent: String
+	    +revoked: boolean
+    }
+    class UserRepository {
+    }
+    class ProfileRepository {
+    }
+    class DailyEntryRepository {
+    }
+    class FactorRepository {
+    }
+    class SymptomRepository {
+    }
+    class PhotoRepository {
+    }
+    class BodyAreaRepository {
+    }
+    class DailyEntrySymptomRepository {
+    }
+    class DailyEntryFactorRepository {
+    }
+    class VerificationTokenRepository {
+    }
+    class PasswordResetTokenRepository {
+    }
+    class RefreshTokenRepository {
+    }
+    class AuthService {
+    }
+    class AuthServiceImpl {
+    }
+    class ProfileService {
+    }
+    class ProfileServiceImpl {
+    }
+    class TrackingService {
+    }
+    class TrackingServiceImpl {
+    }
+    class DailyEntryQueryService {
+    }
+    class DailyEntryQueryServiceImpl {
+    }
+    class StatsService {
+    }
+    class StatsServiceImpl {
+    }
+    class EmailSender {
+    }
+    class TokenService {
+    }
+    class PasswordHasher {
+    }
+    class PhotoStorage {
+    }
+    class ImageProcessor {
+    }
+    class StatsCalculator {
+    }
+    class AvgSeverityCalculator {
+    }
+    class FactorCorrelationCalculator {
+    }
+    class SmtpEmailSender {
+    }
+    class JwtTokenService {
+    }
+    class BCryptPasswordHasher {
+    }
+    class S3PhotoStorage {
+    }
+    class DefaultImageProcessor {
+    }
+    class SecurityConfig {
+    }
+    class JwtAuthFilter {
+    }
+    class AuthController {
+    }
+    class ProfileController {
+    }
+    class TrackingController {
+    }
+    class StatsController {
+    }
+    class RegistrationRequest {
+	    +email: String
+	    +password: String
+    }
+    class LoginRequest {
+	    +email: String
+	    +password: String
+    }
+    class ProfileUpdateRequest {
+	    +firstName: String
+	    +lastName: String
+	    +timezone: String
+	    +avatarUrl: String
+    }
+    class AuthResponse {
+	    +accessToken: String
+	    +refreshToken: String
+	    +userId: UUID
+    }
+    class PhotoPayload {
+	    +url: String
+	    +bodyAreaId: UUID
+    }
+    class DailyEntryRequest {
+	    +date: LocalDate
+	    +symptoms: Map~String,int~
+	    +factors: Map~String,int~
+	    +photos: List~PhotoPayload~
+    }
+    class PagedResult~T~ {
+	    +items: List~T~
+	    +total: long
+	    +page: int
+	    +size: int
+    }
+    class DateRange {
+	    +from: LocalDate
+	    +to: LocalDate
+    }
+    class StatsResponse {
+	    +metrics: Map~String,double~
+    }
+	<<Base>> Auditable
+	<<enum>> Role
+	<<enum>> SeverityScale
+	<<Entity>> User
+	<<Entity>> Profile
+	<<Entity>> DailyEntry
+	<<Entity>> Factor
+	<<Entity>> Symptom
+	<<Entity>> Photo
+	<<Entity>> BodyArea
+	<<Entity>> DailyEntrySymptom
+	<<Entity>> DailyEntryFactor
+	<<Entity>> VerificationToken
+	<<Entity>> PasswordResetToken
+	<<Entity>> RefreshToken
+	<<Repository>> UserRepository
+	<<Repository>> ProfileRepository
+	<<Repository>> DailyEntryRepository
+	<<Repository>> FactorRepository
+	<<Repository>> SymptomRepository
+	<<Repository>> PhotoRepository
+	<<Repository>> BodyAreaRepository
+	<<Repository>> DailyEntrySymptomRepository
+	<<Repository>> DailyEntryFactorRepository
+	<<Repository>> VerificationTokenRepository
+	<<Repository>> PasswordResetTokenRepository
+	<<Repository>> RefreshTokenRepository
+	<<interface>> AuthService
+	<<Service>> AuthServiceImpl
+	<<interface>> ProfileService
+	<<Service>> ProfileServiceImpl
+	<<interface>> TrackingService
+	<<Service>> TrackingServiceImpl
+	<<interface>> DailyEntryQueryService
+	<<Service>> DailyEntryQueryServiceImpl
+	<<interface>> StatsService
+	<<Service>> StatsServiceImpl
+	<<interface>> EmailSender
+	<<interface>> TokenService
+	<<interface>> PasswordHasher
+	<<interface>> PhotoStorage
+	<<interface>> ImageProcessor
+	<<interface>> StatsCalculator
+	<<Concrete>> AvgSeverityCalculator
+	<<Concrete>> FactorCorrelationCalculator
+	<<Concrete>> SmtpEmailSender
+	<<Concrete>> JwtTokenService
+	<<Concrete>> BCryptPasswordHasher
+	<<Concrete>> S3PhotoStorage
+	<<Concrete>> DefaultImageProcessor
+	<<Config>> SecurityConfig
+	<<Filter>> JwtAuthFilter
+	<<Controller>> AuthController
+	<<Controller>> ProfileController
+	<<Controller>> TrackingController
+	<<Controller>> StatsController
+	<<DTO>> RegistrationRequest
+	<<DTO>> LoginRequest
+	<<DTO>> ProfileUpdateRequest
+	<<DTO>> AuthResponse
+	<<DTO>> PhotoPayload
+	<<DTO>> DailyEntryRequest
+	<<DTO>> PagedResult
+	<<DTO>> DateRange
+	<<DTO>> StatsResponse
+	note for DailyEntry "Unique per (User, date)"
+    User --|> Auditable
+    Profile --|> Auditable
+    DailyEntry --|> Auditable
+    Factor --|> Auditable
+    Symptom --|> Auditable
+    Photo --|> Auditable
+    BodyArea --|> Auditable
+    DailyEntrySymptom --|> Auditable
+    DailyEntryFactor --|> Auditable
+    User "1" -- "1" Profile : has
+    User "1" -- "*" DailyEntry : owns
+    DailyEntry "1" -- "*" Photo : photos
+    Photo "*" -- "1" BodyArea : locatedAt
+    DailyEntry "1" -- "*" DailyEntrySymptom : symptomValues
+    Symptom "1" -- "*" DailyEntrySymptom : forSymptom
+    DailyEntry "1" -- "*" DailyEntryFactor : factorValues
+    Factor "1" -- "*" DailyEntryFactor : forFactor
+    BodyArea "1" -- "*" BodyArea : children
+    User "1" -- "*" VerificationToken : verifies
+    User "1" -- "*" PasswordResetToken : resets
+    User "1" -- "*" RefreshToken : refreshes
+    UserRepository ..> User
+    ProfileRepository ..> Profile
+    DailyEntryRepository ..> DailyEntry
+    FactorRepository ..> Factor
+    SymptomRepository ..> Symptom
+    PhotoRepository ..> Photo
+    BodyAreaRepository ..> BodyArea
+    DailyEntrySymptomRepository ..> DailyEntrySymptom
+    DailyEntryFactorRepository ..> DailyEntryFactor
+    VerificationTokenRepository ..> VerificationToken
+    PasswordResetTokenRepository ..> PasswordResetToken
+    RefreshTokenRepository ..> RefreshToken
+    DailyEntryQueryService <|.. DailyEntryQueryServiceImpl
+    AuthService <|.. AuthServiceImpl
+    ProfileService <|.. ProfileServiceImpl
+    TrackingService <|.. TrackingServiceImpl
+    StatsService <|.. StatsServiceImpl
+    AuthServiceImpl ..> UserRepository
+    AuthServiceImpl ..> EmailSender
+    AuthServiceImpl ..> TokenService
+    AuthServiceImpl ..> PasswordHasher
+    AuthServiceImpl ..> VerificationTokenRepository
+    AuthServiceImpl ..> PasswordResetTokenRepository
+    AuthServiceImpl ..> RefreshTokenRepository
+    TrackingServiceImpl ..> DailyEntryRepository
+    TrackingServiceImpl ..> FactorRepository
+    TrackingServiceImpl ..> SymptomRepository
+    TrackingServiceImpl ..> PhotoRepository
+    TrackingServiceImpl ..> BodyAreaRepository
+    TrackingServiceImpl ..> PhotoStorage
+    TrackingServiceImpl ..> DailyEntrySymptomRepository
+    TrackingServiceImpl ..> DailyEntryFactorRepository
+    TrackingServiceImpl ..> ImageProcessor
+    DailyEntryQueryServiceImpl ..> DailyEntryRepository
+    DailyEntryQueryServiceImpl ..> DailyEntrySymptomRepository
+    DailyEntryQueryServiceImpl ..> DailyEntryFactorRepository
+    StatsServiceImpl ..> DailyEntryRepository
+    StatsServiceImpl ..> StatsCalculator
+    StatsCalculator <|.. AvgSeverityCalculator
+    StatsCalculator <|.. FactorCorrelationCalculator
+    EmailSender <|.. SmtpEmailSender
+    TokenService <|.. JwtTokenService
+    PasswordHasher <|.. BCryptPasswordHasher
+    PhotoStorage <|.. S3PhotoStorage
+    ImageProcessor <|.. DefaultImageProcessor
+    SecurityConfig ..> JwtAuthFilter
+    JwtAuthFilter ..> TokenService
+    AuthController ..> AuthService : uses
+    ProfileController ..> ProfileService : uses
+    ProfileServiceImpl ..> ProfileRepository
+    TrackingController ..> TrackingService : uses
+    StatsController ..> StatsService : uses
+    StatsController ..> DailyEntryQueryService : reads
+    ProfileController ..> ProfileUpdateRequest : consumes
+    AuthController ..> AuthResponse : returns
+    TrackingController ..> DateRange : query
 ```
-
-### Embedded PNG (Backend)
-![Backend Architecture Diagram](Images/Backend-Architecture-Diagramm.png)
 
 ### How to read the backend diagram
 - Stereotypes: `<<Entity>>` (persistent domain object), `<<Repository>>` (Spring Data), `<<Service>>` (business logic), `<<Controller>>` (HTTP layer), `<<interface>>` (abstraction), `<<Concrete>>` (implementation), `<<Config>>` and `<<Filter>>` (security/infra), `<<DTO>>` (API payload).
@@ -449,106 +429,70 @@ classDiagram
 ## Frontend Component/Class Diagram (Next.js)
 
 ```mermaid
+---
+config:
+  layout: elk
+---
 classDiagram
   direction TB
-  %% Note: Private pages should be wrapped with ProtectedLayout
-
-  %% App/Routing
   class AppLayout { +children: ReactNode }
   <<Layout>> AppLayout
-
   class ProtectedLayout
   <<Layout>> ProtectedLayout
-
   class StyledComponentsRegistry
   <<SSR>> StyledComponentsRegistry
-
   class AuthMiddleware { +match() }
   <<SSR>> AuthMiddleware
-
   class TestPage
   <<Page>> TestPage
-
   class RegisterPage
   <<Page>> RegisterPage
-
   class LoginPage
   <<Page>> LoginPage
-
   class DashboardPage
   <<Page>> DashboardPage
-
   class TimelinePage
   <<Page>> TimelinePage
-
   class TrackPage
   <<Page>> TrackPage
-
   class StatsPage
   <<Page>> StatsPage
-
   class ProfilePage
   <<Page>> ProfilePage
-
-
-  %% Context/Providers
   class ThemeContextProvider
   <<Context>> ThemeContextProvider
-
   class AuthContextProvider
   <<Context>> AuthContextProvider
-
   class NotificationContextProvider
   <<Context>> NotificationContextProvider
-
-
-  %% Hooks
   class useTheme
   <<Hook>> useTheme
-
   class useAuth
   <<Hook>> useAuth
-
   class useNotify
   <<Hook>> useNotify
-
-
-  %% Atoms/Molecules/Organisms/Templates
   class Button
   <<Atom>> Button
-
   class Icon
   <<Atom>> Icon
-
   class RegistrationForm
   <<Molecule>> RegistrationForm
-
   class LoginForm
   <<Molecule>> LoginForm
-
   class ProfileForm
   <<Molecule>> ProfileForm
-
   class PhotoUploader
   <<Molecule>> PhotoUploader
-
   class BodyMap
   <<Organism>> BodyMap
-
   class Timeline
   <<Organism>> Timeline
-
   class StatsCharts
   <<Organism>> StatsCharts
-
   class DashboardWidgets
   <<Organism>> DashboardWidgets
-
   class TestTemplate
   <<Template>> TestTemplate
-
-
-  %% API/Services/Adapters
   class ApiClient {
     +get()
     +post()
@@ -556,7 +500,6 @@ classDiagram
     +del()
   }
   <<Service>> ApiClient
-
   class AuthApi {
     +register()
     +login()
@@ -564,51 +507,38 @@ classDiagram
     +refresh()
   }
   <<Service>> AuthApi
-
   class ProfileApi {
     +getProfile()
     +updateProfile()
   }
   <<Service>> ProfileApi
-
   class TrackingApi {
     +createEntry()
     +listEntries()
     +uploadPhoto()
   }
   <<Service>> TrackingApi
-
   class StatsApi {
     +getSummary()
     +getCorrelations()
   }
   <<Service>> StatsApi
-
   class PresignedUrlApi { +createUploadUrl() }
   <<Service>> PresignedUrlApi
-
   class UploadService { +upload() +cancel() +onProgress() }
   <<Service>> UploadService
-
   class ValidationService { +validate() }
   <<Service>> ValidationService
-
   class RefreshService { +refresh() }
   <<Service>> RefreshService
-
   class TokenStorage { +getToken() +setToken() +clear() }
   <<Service>> TokenStorage
-
   class HttpInterceptor { +attachAuth() +handle401() }
   <<Service>> HttpInterceptor
-
   class ImageCompressor
   <<Service>> ImageCompressor
-
   class FileValidator
   <<Service>> FileValidator
-
-  %% Domain Types (client-side)
   class DailyEntry
   <<Type>> DailyEntry
   class Factor
@@ -623,9 +553,6 @@ classDiagram
   <<Type>> PagedResult~T~
   class DateRange
   <<Type>> DateRange
-
-
-  %% Relationships
   AppLayout o-- ThemeContextProvider
   AppLayout o-- AuthContextProvider
   AppLayout o-- StyledComponentsRegistry
@@ -633,8 +560,6 @@ classDiagram
   ThemeContextProvider ..> useTheme : exposes
   AuthContextProvider ..> useAuth : exposes
   NotificationContextProvider ..> useNotify : exposes
-
-  %% Protected layout wraps private pages
   ProtectedLayout o-- AuthContextProvider
   ProtectedLayout ..> DashboardPage
   ProtectedLayout ..> TimelinePage
@@ -642,7 +567,6 @@ classDiagram
   ProtectedLayout ..> StatsPage
   ProtectedLayout ..> ProfilePage
   ProtectedLayout ..> AuthMiddleware : (optional)
-
   RegisterPage ..> RegistrationForm
   LoginPage ..> LoginForm
   TrackPage ..> PhotoUploader
@@ -652,7 +576,6 @@ classDiagram
   DashboardPage ..> DashboardWidgets
   TestPage ..> TestTemplate
   ProfilePage ..> ProfileForm
-
   RegistrationForm ..> AuthApi
   RegistrationForm ..> ValidationService
   LoginForm ..> AuthApi
@@ -668,29 +591,22 @@ classDiagram
   StatsCharts ..> StatsApi
   DashboardWidgets ..> TrackingApi
   DashboardWidgets ..> StatsApi
-
   ApiClient <|-- AuthApi
   ApiClient <|-- ProfileApi
   ApiClient <|-- TrackingApi
   ApiClient <|-- StatsApi
   ApiClient <|-- PresignedUrlApi
-
   ApiClient ..> TokenStorage
   ApiClient ..> HttpInterceptor
   HttpInterceptor ..> RefreshService
   AuthApi ..> TokenStorage : updates
   AuthApi ..> RefreshService : exposes
-
   BodyMap ..> BodyArea
-
   Button <.. RegistrationForm
   Button <.. LoginForm
   Icon <.. Timeline
   Icon <.. DashboardWidgets
 ```
-
-### Embedded PNG (Frontend)
-![Frontend Architecture Diagram](Images/Frontend-Architecture-Diagramm.png)
 
 ### How to read the frontend diagram
 - Stereotypes: `<<Layout>>`, `<<Page>>`, `<<Context>>`, `<<Hook>>`, `<<Atom/Molecule/Organism/Template>>`, and `<<Service>>` denote the UI and service layers in a component‑oriented way.
