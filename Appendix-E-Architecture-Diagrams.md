@@ -1,30 +1,48 @@
 # Appendix E: Architecture & Class Diagrams
 
-This appendix documents the proposed class and component diagrams for the DermaTrack system based on the SRS in this wiki. The goal is to guide implementation by clarifying responsibilities, collaborators, and interfaces for both Backend (Spring Boot) and Frontend (Next.js).
+This appendix shows the high-level structure of DermaTrack's backend and frontend components. These diagrams help developers understand:
+- How components relate to each other
+- Which classes handle which responsibilities
+- How data flows through the system
 
-> Note on style: We intentionally apply SOLID principles — especially SRP (Single Responsibility), DIP (Dependency Inversion), and OCP (Open/Closed) — to keep the design extensible and testable.
-
+The design follows SOLID principles to ensure the code stays maintainable and testable. — especially SRP (Single Responsibility), DIP (Dependency Inversion), and OCP (Open/Closed)
 ---
 
 ## Backend Class Diagram (Spring Boot)
 
 ![Backend Architecture Diagram](Images/Backend-Architecture-Diagramm.png)
 
-### How to read the backend diagram
-- Stereotypes: `<<Entity>>` (persistent domain object), `<<Repository>>` (Spring Data), `<<Service>>` (business logic), `<<Controller>>` (HTTP layer), `<<interface>>` (abstraction), `<<Concrete>>` (implementation), `<<Config>>` and `<<Filter>>` (security/infra), `<<DTO>>` (API payload).
-- Inheritance arrows `<|--` show implementation/extension; dashed arrows `..>` indicate usage/dependency; solid associations `--` indicate domain relationships.
+### Notation Guide
+- `<<Entity>>`: Database-mapped domain objects
+- `<<Repository>>`: Data access layer (Spring Data JPA)
+- `<<Service>>`: Business logic layer
+- `<<Controller>>`: REST API endpoints
+- `<<DTO>>`: Data Transfer Objects for API
+- `<<Config>>`: Configuration classes
+- `<<Filter>>`: Security/infrastructure filters
+- Solid arrows (→): "uses" or "depends on"
+- Dashed arrows (..>): "implements" or "extends"
+- Diamond arrows (◇): "contains" or "owns"
 
-### Domain model and relationships
-- User & Profile: `User` owns exactly one `Profile`. Audit timestamps come from `Auditable` applied to most entities.
-- DailyEntry: one per day per user (note on the class). It references its `Photo` collection and is linked to `Symptom` and `Factor` through explicit link entities with attributes.
-- Link entities: `DailyEntrySymptom{severity, scale, note}` and `DailyEntryFactor{value, unit, note}` capture questionnaire values (FR‑007). They enable history, validation, and analytics without denormalizing the catalog tables.
-- BodyArea hierarchy: self‑association `BodyArea 1..* children` supports anatomical trees used by the timeline and photo annotation.
-- Photo privacy: storage metadata (`storageKey`, `checksum`, `exifStripped`, `mimeType`, sizes) enables secure storage, integrity checks, and thumbnail pipelines.
+### Core Entities
+- **User & Profile**: Each user has one profile with personal settings. Audit timestamps come from `Auditable` applied to most entities.
+- **DailyEntry**: One tracking entry per day per user, enforced by unique constraint on (user_id, entry_date). References photo collections.
+- **Association Entities**: `DailyEntrySymptom{severity, scale, note}` and `DailyEntryFactor{value, unit, note}` capture questionnaire values (FR‑007). They enable history, validation, and analytics without denormalizing the catalog tables.
+- **BodyArea Hierarchy**: Self‑association `BodyArea 1..* children` supports anatomical trees used by the timeline and photo annotation.
+- **Photo Privacy**: Storage metadata (`storageKey`, `checksum`, `exifStripped`, `mimeType`, sizes) enables secure storage, integrity checks, and thumbnail pipelines.
 
-### Services and layer boundaries (SRP, DIP)
-- Controllers only handle HTTP, validation, and DTO mapping; they depend on service interfaces.
-- `AuthService`, `ProfileService`, `TrackingService`, `StatsService` are interfaces; implementations depend on repositories and utility abstractions (e.g., `TokenService`, `PhotoStorage`, `ImageProcessor`). This keeps tests fast and modules replaceable (DIP).
-- `DailyEntryQueryService` separates read‑heavy, filterable queries (timeline, stats) from write logic to maintain SRP and enable optimized projections.
+### Service Layer (Business Logic)
+- **AuthService**: Handles login, registration, tokens
+- **TrackingService**: Manages daily entries and photos
+- **StatsService**: Calculates trends and correlations
+- **ProfileService**: User profile management
+- **DailyEntryQueryService**: Separates read‑heavy, filterable queries (timeline, stats) from write logic
+
+### Why this structure?
+- Controllers only handle HTTP requests
+- Services contain business rules
+- Repositories manage database access
+- Easy to test and replace components (follows Dependency Inversion Principle)
 
 ### Security and authentication tokens
 - Three token entities reflect flows from FR‑001/FR‑002:
@@ -42,8 +60,12 @@ This appendix documents the proposed class and component diagrams for the DermaT
 ### API DTOs and contracts
 - Request/response objects (`RegistrationRequest`, `LoginRequest`, `ProfileUpdateRequest`, `DailyEntryRequest`, `DateRange`, `PagedResult<T>`, `StatsResponse`, `AuthResponse`) make the HTTP boundary explicit and decouple the domain schema from external clients.
 
-### Constraints and invariants
-- Unique daily entry per `(user, date)`; cascade deletes from `DailyEntry` to link entities; token expiration and revocation; unique emails (case‑insensitive). These constraints are essential for correctness and performance indices for timeline/stats.
+### Constraints and Invariants
+- **Unique daily entry** per `(user, date)` prevents duplicate tracking entries
+- **Cascade deletes** from `DailyEntry` to association entities maintain referential integrity
+- **Token expiration and revocation** ensure security
+- **Unique emails** (case‑insensitive) prevent account conflicts
+- These constraints prevent duplicate entries and ensure data integrity
 
 ### SOLID applied
 - SRP: Entities model data; repositories persist; services orchestrate; controllers expose endpoints.
@@ -57,9 +79,18 @@ This appendix documents the proposed class and component diagrams for the DermaT
 
 ![Frontend Architecture Diagram](Images/Frontend-Architecture-Diagramm.png)
 
-### How to read the frontend diagram
-- Stereotypes: `<<Layout>>`, `<<Page>>`, `<<Context>>`, `<<Hook>>`, `<<Atom/Molecule/Organism/Template>>`, and `<<Service>>` denote the UI and service layers in a component‑oriented way.
-- Solid arrows `..>` denote usage/dependency; composition `o--` shows containment (e.g., `AppLayout` composes providers). Inheritance `<|--` shows adapters built on `ApiClient`.
+### Component Hierarchy (Atomic Design)
+- **Atoms**: Basic elements (Button, Icon, Input)
+- **Molecules**: Simple combinations (SearchBox = Input + Button)  
+- **Organisms**: Complex sections (Header, Timeline, StatsChart)
+- **Templates**: Page layouts without content
+- **Pages**: Complete views with real data
+
+### Frontend Notation
+- `<<Layout>>`, `<<Page>>`, `<<Context>>`, `<<Hook>>`, `<<Service>>`: Component types
+- Solid arrows (..>): usage/dependency
+- Composition (o--): containment (e.g., `AppLayout` composes providers)
+- Inheritance (<|--): adapters built on `ApiClient`
 
 ### Architectural walkthrough
 - App and Protected Layouts
@@ -87,18 +118,17 @@ This appendix documents the proposed class and component diagrams for the DermaT
 - OCP: New features are added by introducing new adapters/services or organisms without modifying core layers; theming and notifications are pluggable.
 
 ### Traceability to SRS
-- FR‑001/002: `RegistrationForm`/`LoginForm` with `AuthApi`, `ValidationService`, `RefreshService`.
-- FR‑003: `ProfilePage` + `ProfileForm` using `ProfileApi`.
-- FR‑005: `DashboardPage` + `DashboardWidgets` consuming `TrackingApi` and `StatsApi`.
-- FR‑006: `TimelinePage` + `Timeline` fed by `TrackingApi`.
-- FR‑007: `TrackPage` + `PhotoUploader` + upload pipeline services; `BodyMap` for region selection.
-- FR‑008: `StatsPage` + `StatsCharts` using `StatsApi` with `DateRange` and `PagedResult<T>`.
+- [FR‑001](FR-001-User-Registration)/[FR‑002](FR-002-User-Authentication): `RegistrationForm`/`LoginForm` with `AuthApi`, `ValidationService`, `RefreshService`.
+- [FR‑003](FR-003-Profile-Management): `ProfilePage` + `ProfileForm` using `ProfileApi`.
+- [FR‑005](FR-005-Dashboard): `DashboardPage` + `DashboardWidgets` consuming `TrackingApi` and `StatsApi`.
+- [FR‑006](FR-006-Timeline-Visualization): `TimelinePage` + `Timeline` fed by `TrackingApi`.
+- [FR‑007](FR-007-Daily-Tracking): `TrackPage` + `PhotoUploader` + upload pipeline services; `BodyMap` for region selection.
+- [FR‑008](FR-008-Viewing-Statistics): `StatsPage` + `StatsCharts` using `StatsApi` with `DateRange` and `PagedResult<T>`.
 
-### Usage
-- Mermaid blocks in this page render on GitHub and most Mermaid‑enabled previews. In VS Code, install a Mermaid preview extension to view them. The embedded PNGs mirror the current Mermaid source for quick scanning.
-- Regenerating the PNGs: copy each Mermaid block into mermaid.live or use Mermaid CLI and export to
-  - `docs/wiki/Images/Backend-Architecture-Diagramm.png`
-  - `docs/wiki/Images/Frontend-Architecture-Diagramm.png`
+### How to use these diagrams
+- **For developers**: Understand component relationships before coding
+- **For reviewers**: Verify the design matches requirements
+- **For documentation**: Reference when writing API docs or user guides
 
 ## Back to
 - **[Supporting Information](./4-Supporting-Information)**
