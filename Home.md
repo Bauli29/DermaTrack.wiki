@@ -42,6 +42,12 @@
 - 4.3 [Appendices](./4-Supporting-Information#appendices)
 - 4.4 [Related Documents and Resources](./4-Supporting-Information#related-documents-and-resources)
 
+## [Architecture Significant Requirements (ASR)](./ASR-Architecture-Significant-Requirements)
+- Quality Attribute Scenarios
+- Utility Tree
+- Architectural Decisions
+- Design Patterns
+
 ---
 
 ### Project Information

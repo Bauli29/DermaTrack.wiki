@@ -17,6 +17,9 @@ The complete SRS documentation structure:
 - **[Appendix C: User Interface Mockups](./Appendix-C-UI-Mockups)**
 - **[Appendix D: Database Schema](./Appendix-D-Database-Schema)**
 
+### Architecture Documentation
+- **[Architecture Significant Requirements (ASR)](./ASR-Architecture-Significant-Requirements)**
+
 ## 4.2 Index
 
 ### Functional Requirements
