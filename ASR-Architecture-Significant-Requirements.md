@@ -94,9 +94,9 @@
 
 ## 4\. Architectural Decisions
 
-### 4.1 Monolithic 3-Tier Architecture (Layered Architecture with **Components**)
+### 4.1 Monolithic modulithic 3-Tier Architecture (Layered Architecture)
 
-<img width="400" height="300" alt="Software Architecture" src="Images/SoftwareArchitecture.png" />
+<img width="1200" height="1200" alt="Software Architecture" src="Images/SoftwareArchitecture.png" />
 
 **Problem:** Need to organize code structure for maintainability and team collaboration
 
