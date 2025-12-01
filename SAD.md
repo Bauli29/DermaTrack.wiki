@@ -110,7 +110,7 @@ Notation and artifacts: UML-style diagrams (PlantUML), Mermaid flowcharts, OpenA
 | **FR-007: Daily Tracking** | The user enters daily factors (e.g., food, stress, weather…) and symptoms — possibly with skin image uploads. | Very central to the product goal (“Skin Health Tracking”). Impacts many architecture areas: UI forms, upload/file handling, validation, storage, data model, possibly image processing. |
 | **FR-008: Viewing Statistics** | The user can view statistics about past entries (e.g., charts, evaluations). | Data analysis & visualization → affects data aggregation, backend logic, possibly charting/frontend libraries. |
 
-<img width="700" height="500" alt="Use-Case Diagram" src="Images\UseCaseSAD.png" />
+<img width="500" height="700" alt="Use-Case Diagram" src="Images\UseCaseSAD.png" />
 
 ## 5\. Logical View
 ### 5.1 Overview
