@@ -1,24 +1,111 @@
 ## 1\. Introduction
 
 ### 1.1 Purpose 
+This Software Architecture Document (SAD) describes the high-level architecture, key design decisions, and rationale for DermaTrack. It communicates the system structure and interfaces to stakeholders (developers, architects, QA, DevOps, and product owners), guides implementation and integration, and records architecturally significant decisions to support maintenance and evolution.
+
 ### 1.2 Scope
+This document covers the architecture of the DermaTrack web application including:
+- Functional boundaries and primary use cases (daily tracking, timeline, statistics, user management).
+- Architectural views: Use-Case, Logical, Process, Deployment, and Implementation.
+- Major components, module organization, interfaces, and data flow.
+- Key design decisions, quality attribute goals, constraints, and risks.
+Excluded: low-level source code listings, detailed API reference (refer to OpenAPI/Swagger), and test case implementations.
+
 ### 1.3 Definitions, Acronyms and Abreviations
+| Term / Acronym | Abbreviation | Definition |
+|---|---:|---|
+| Software Architecture Document | SAD | Document describing the high-level design, components, and architecture decisions for DermaTrack. |
+| Application Programming Interface | API | Interface exposed by the backend for communication with the frontend (typically RESTful endpoints). |
+| Representational State Transfer | REST | Architectural style for networked applications; used for backend HTTP APIs. |
+| Server-Side Rendering | SSR | Next.js rendering mode where pages are rendered on the server per request. |
+| Static Site Generation | SSG | Next.js rendering mode where pages are pre-rendered at build time. |
+| Continuous Integration / Continuous Deployment | CI/CD | Automated build/test/deploy pipeline practices. |
+| Universally Unique Identifier | UUID | 128-bit identifier used as primary keys for entities. |
+| Java Persistence API | JPA | Java specification for ORM used with Spring Data repositories. |
+| HyperText Transfer Protocol Secure | HTTPS | Secure HTTP used for encrypted communication. |
+| Domain-Driven Design | DDD | Software design approach used to organize backend packages by domain. |
+| Zod | — | TypeScript-first schema validation library used for frontend validation. |
+| PostgreSQL | — | Production relational database chosen for the project. |
+| H2 | — | In-memory relational database used for local development/testing. |
+| OpenAPI / Swagger | — | API specification and interactive documentation (SpringDoc / swagger-ui). |
+| Spring Boot | — | Java framework used for building the backend services. |
+| Next.js | — | React framework used for the frontend (App Router, SSR/SSG). |
+
 ### 1.4 References
+| Title | Date | Publishing organization |
+|---|---:|---|
+| [DermaTrack — GitHub Repository](https://github.com/Bauli29/DermaTrack) | 2025-12-01 | DermaTrack |
+| [DermaTrack Discussions](https://github.com/Bauli29/DermaTrack/discussions) | 2025-12-01 | DermaTrack |
+
 ### 1.5 Overview
+This Software Architecture Document (SAD) provides a concise, navigable map of the DermaTrack architecture, design decisions, and implementation guidance. Use the links below to jump to each major view or topic. Short descriptions indicate the purpose of each section.
+
+1. [1. Introduction](#1-introduction) — Document purpose, scope, definitions, and references.  
+   - [1.1 Purpose](#11-purpose)  
+   - [1.2 Scope](#12-scope)  
+   - [1.3 Definitions, Acronyms and Abreviations](#13-definitions-acronyms-and-abreviations)  
+   - [1.4 References](#14-references)  
+   - [1.5 Overview](#15-overview)
+2. [2. Architectural Representation](#2-architectural-representation) — Notation, diagrams, and artifacts used to describe the architecture.
+3. [3. Architectural Goals and Constraints](#3-architectural-goals-and-constraints) — Quality attribute goals and project constraints that drive design choices.
+4. [4. Use-Case View](#4-use-case-view) — Actors and functional scenarios captured as use cases.
+5. [5. Logical View](#5-logical-view) — Component and package structure, key design packages, and use-case realizations.
+   - [5.1 Overview](#51-overview)  
+   - [5.2 Architecturally Significant Design Packages](#52-architecturally-significant-design-packages)  
+   - [5.3 Use-Case Realizations](#53-use-case-realizations)  
+     - [UCRS for Daily Tracking](./UCRS-Daily-Tracking)  
+     - [UCRS for Timeline](./UCRS-Timeline)  
+     - [UCRS for Statistics](./UCRS-Stastics)
+6. [6. Process View](#6-process-view) — Runtime processes, interactions, and sequencing for key scenarios.
+7. [7. Deployment View](#7-deployment-view) — Deployment topology, runtime components, and communication channels.
+8. [8. Implementation View](#8-implementation-view) — Package layout, module dependencies, build and deployment strategies.
+   - [8.1 Overview](#81-overview)  
+   - [8.2 Layers](#82-layers)  
+     - [8.2.1 Frontend Layer Structure](#821-frontend-layer-structure)  
+     - [8.2.2 Backend Layer Structure](#822-backend-layer-structure)  
+   - [8.3 Code Organization and Module Dependencies](#83-code-organization-and-module-dependencies)  
+   - [8.4 Key Implementation Decisions](#84-key-implementation-decisions)  
+   - [8.5 Build and Packaging Strategy](#85-build-and-packaging-strategy)
+9. [9. Size and Performance](#9-size-and-performance) — Dimensioning, performance goals, and bottleneck mitigations.
+10. [10. Quality](#10-quality) — Security, reliability, maintainability, testability, usability, and privacy considerations.
+
 
 ## 2\. Architectural Representation
+The architecture is described using a multi-view approach combining diagrams and narrative. The representations used are:
+- Use-case diagrams and descriptions to show actor interactions and required functionality.
+- Logical/component diagrams (PlantUML) showing frontend and backend package/module structure.
+- Sequence diagrams for runtime behaviour of key scenarios (PlantUML / sequence images).
+- Deployment diagrams (Mermaid) to show runtime topology (frontend, backend, database).
+- Implementation views describing package layouts, build and deployment processes.
+Notation and artifacts: UML-style diagrams (PlantUML), Mermaid flowcharts, OpenAPI for API contracts, and textual decision records for rationale.
 
 ## 3\. Architectural Goals and Constraints
+**Goals:**
+- Security & Privacy: Protect user and health-related data; enforce authentication, authorization, and encrypted transport.
+- Availability & Reliability: Provide resilient service with graceful error handling and reasonable uptime for user-facing features.
+- Scalability: Support horizontal scaling of frontend and backend to handle growing user and data volumes.
+- Maintainability: Keep a modular, well-documented codebase (atomic design on frontend, DDD-style backend) to ease changes and onboarding.
+- Performance: Ensure snappy UI responses and acceptable backend latency for typical interactions.
+- Observability: Provide logging, metrics, and health checks to support monitoring and troubleshooting.
+- Portability: Allow deployment to common cloud platforms (Vercel, Render, container registries).
+
+**Constraints:**
+- Technology constraints: Frontend must be Next.js (React + TypeScript); backend must be Spring Boot (Java); primary database is PostgreSQL (H2 for local dev).
+- Deployment targets: Frontend on Vercel (or equivalent), backend in Docker on Render (or equivalent managed service).
+- Data protection: Must comply with applicable data protection regulations for health-related user data; sensitive data storage and processing are constrained by encryption and access controls.
+- Time & resource constraints: Prioritize core features (tracking, timeline, statistics) for initial releases.
+- Third-party services: Reliance on hosted services (Neon for Postgres, Vercel, Render) may impose availability and cost constraints.
+- Browser / platform: Web-first design; mobile support via responsive UI rather than native apps.
 
 ## 4\. Use-Case View
-<img width="470" height="500" alt="Use-Case Diagram" src="Images\UseCaseDiagram.png" />
+<img width="700" height="500" alt="Use-Case Diagram" src="Images\UseCaseDiagram.png" />
 
 ## 5\. Logical View
 ### 5.1 Overview
 The DermaTrack system follows a **3-tier architecture** with a clear separation between frontend (Next.js), backend (Spring Boot), and the data layer. The architecture is modular and uses proven patterns for scalability and maintainability.
 
 ### Frontend Package Hierarchy:
-
+```txt
 src/
 ├── app/ # Next.js App Router (Pages & Layouts)
 ├── components/ # Atomic Design Components
@@ -32,11 +119,11 @@ src/
 ├── validation/ # Form Validation
 ├── context/ # React Context Providers
 └── constants/ # Application Constants
-
-<img width="470" height="500" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
+```
+<img width="700" height="500" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
 ### Backend Package Hierarchy:
-
+```txt
 de.dermatrack.backend/
 ├── config/ # Application Configuration
 ├── auth/ # Authentication Module
@@ -47,8 +134,8 @@ de.dermatrack.backend/
 │ ├── service/ # Business Logic
 │ └── mock/ # Test Data
 └── exception/ # Global Exception Handling
-
-<img width="470" height="500" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
+```
+<img width="700" height="500" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
 
 
 ### 5.2 Architecturally Significant Design Packages
@@ -503,9 +590,9 @@ StatisticsController -down-> GlobalExceptionHandler
 ```
 
 ### 5.3 Use-Case Realizations
-UCRS for [Daily Tracking](./UCRS-Daily-Tracking)
-UCRS for [Timeline](./UCRS-Timeline)
-UCRS for [Statistics](./UCRS-Stastics)
+- UCRS for [Daily Tracking](./UCRS-Daily-Tracking)
+- UCRS for [Timeline](./UCRS-Timeline)
+- UCRS for [Statistics](./UCRS-Stastics)
 
 ## 6\. Process View
 The DermaTrack system consists of three main process groups:
@@ -520,47 +607,65 @@ The following sequence diagrams illustrate the runtime interactions for key use 
 
 FR001:
 
-<img width="470" height="500" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
 
 FR002:
 
-<img width="470" height="500" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
 
 FR003:
 
-<img width="470" height="500" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
 
 FR004:
 
-<img width="470" height="500" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
 
 FR005:
 
-<img width="470" height="500" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
 
 FR006:
 
-<img width="470" height="500" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
 
 FR007:
 
-<img width="470" height="500" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
 
 FR008:
 
-<img width="470" height="500" alt="FR008" src="Images\FR008SequenceDiagramm.png" />
+<img width="550" height="500" alt="FR008" src="Images\FR008SequenceDiagramm.png" />
 
 ## 7\. Deployment View
+The DermaTrack system is deployed as follows:
+
+* **Frontend:** The Next.js frontend is deployed on Vercel. Users access the application via their web browsers, which load the frontend from Vercel’s global CDN.
+* **Backend:** The Spring Boot backend is deployed on Render, using a Docker container. The frontend communicates with the backend via HTTPS REST API calls.
+* **Database:** The backend connects to a managed PostgreSQL database hosted on Neon. All database operations are performed by the backend; the frontend never communicates directly with the database.
+* **Communication:** All communication between the frontend, backend, and database is secured and occurs over the public internet.
+
+```mermaid
+flowchart LR
+    User["User Browser"]
+    Vercel["Vercel<br/>(Next.js Frontend)"]
+    Render["Render<br/>(Spring Boot Backend in Docker)"]
+    Neon["Neon<br/>(PostgreSQL Database)"]
+
+    User -- "HTTPS" --> Vercel
+    Vercel -- "HTTPS API" --> Render
+    Render -- "Encrypted Connection" --> Neon
+```
 
 ## 8\. Implementation View
-## 8.1 Overview
+### 8.1 Overview
 
 DermaTrack follows a **three-tier layered architecture** with separation between presentation, business logic, and data access:
 
 - **Frontend**: Next.js 16 with React 19 (TypeScript)
 - **Backend**: Spring Boot 3.5.6 with Java 21
 
-### Layer Communication
+#### Layer Communication
 
 ```mermaid
 flowchart TB
@@ -594,13 +699,13 @@ flowchart TB
 
 ---
 
-## 8.2 Layers
+### 8.2 Layers
 
-### 8.2.1 Frontend Layer Structure
+#### 8.2.1 Frontend Layer Structure
 
 **Location**: `/frontend/src/`
 
-#### Presentation Layer (UI Components)
+##### Presentation Layer (UI Components)
 
 **Components** follow **Atomic Design** pattern:
 
@@ -610,14 +715,14 @@ flowchart TB
 - **Templates** (`components/templates/`): Page layouts (login, registration, daily-tracking, swagger, test-template)
 - **Pages** (`app/`): Route handlers (login, register, tracking/daily, swagger, test)
 
-#### Business Layer (Logic & State)
+##### Business Layer (Logic & State)
 
 - **Context** (`context/`): Theme management (ThemeContext)
 - **Hooks** (`hooks/`): Custom React hooks (useTheme)
 - **Validation** (`validation/`): Zod schemas for form validation
 - **Services** (`services/`): API integration (health checks, backend communication)
 
-#### Data Access Layer (API Communication)
+##### Data Access Layer (API Communication)
 
 - **Backend Client** (`lib/backend-client.ts`): HTTP client with authentication
 - **API Routes** (`app/api/`): Server-side API proxy (diary routes, swagger docs)
@@ -625,18 +730,18 @@ flowchart TB
 
 ---
 
-### 8.2.2 Backend Layer Structure
+#### 8.2.2 Backend Layer Structure
 
 **Location**: `/backend/src/main/java/de/dermatrack/backend/`
 
-#### Controller Layer (API Endpoints)
+##### Controller Layer (API Endpoints)
 
 **Location**: `*/api/controller/`
 
 - **REST Controllers** with `/api` prefix (via ApiConfig)
 - **Responsibilities**: Request/response handling, HTTP status codes, parameter validation
 
-#### Service Layer (Business Logic)
+##### Service Layer (Business Logic)
 
 **Location**: `*/service/`
 
@@ -652,7 +757,7 @@ flowchart TB
   - ResourceNotFoundException
   - AccessDeniedException
 
-#### Repository Layer (Data Access)
+##### Repository Layer (Data Access)
 
 **Location**: `*/api/repository/`
 
@@ -666,9 +771,9 @@ flowchart TB
 
 ---
 
-## 8.3 Code Organization and Module Dependencies
+### 8.3 Code Organization and Module Dependencies
 
-### 8.3.1 Backend Package Organization (Domain-Driven Design)
+#### 8.3.1 Backend Package Organization (Domain-Driven Design)
 
 ```txt
 de.dermatrack.backend/
@@ -695,7 +800,7 @@ de.dermatrack.backend/
 
 **Dependency Flow**: Controller → Service → Repository → Entity
 
-### 8.3.2 Frontend Module Organization (Feature-based + Atomic Design)
+#### 8.3.2 Frontend Module Organization (Feature-based + Atomic Design)
 
 ```txt
 frontend/src/
@@ -720,9 +825,9 @@ frontend/src/
 
 **Dependency Flow**: Pages → Templates → Organisms → Molecules → Atoms
 
-### 8.3.3 Module Dependencies
+#### 8.3.3 Module Dependencies
 
-#### Backend Dependencies
+##### Backend Dependencies
 
 - **Controllers** depend on: Services, Models, Spring Web annotations
 - **Services** depend on: Repositories, Models, Spring annotations
@@ -730,7 +835,7 @@ frontend/src/
 - **Config** classes depend on: Spring Security, Spring Web
 - **Exception handlers** depend on: Spring Web, custom exceptions
 
-#### Frontend Dependencies
+##### Frontend Dependencies
 
 - **Pages** depend on: Templates, Services, Context
 - **Templates** depend on: Organisms, Molecules, Atoms
@@ -741,7 +846,7 @@ frontend/src/
 
 ---
 
-## 8.4 Key Implementation Decisions
+### 8.4 Key Implementation Decisions
 
 - **UUID Primary Keys**: For distributed system compatibility
 - **Profile-Based Config**: Easy environment switching (H2 ↔ PostgreSQL)
@@ -752,9 +857,9 @@ frontend/src/
 
 ---
 
-## 8.5 Build and Packaging Strategy
+### 8.5 Build and Packaging Strategy
 
-### 8.5.1 Backend Build (Maven)
+#### 8.5.1 Backend Build (Maven)
 
 **Build Tool**: Apache Maven 3
 **Build File**: `pom.xml`
@@ -792,7 +897,7 @@ java -jar target/backend-0.0.1-SNAPSHOT.jar
 - PostgreSQL driver, H2 database
 - Lombok, SpringDoc OpenAPI, DataFaker
 
-### 8.5.2 Frontend Build (pnpm + Next.js)
+#### 8.5.2 Frontend Build (pnpm + Next.js)
 
 **Package Manager**: pnpm 10.23.0
 **Build Files**: `package.json`, `next.config.ts`
@@ -834,7 +939,7 @@ pnpm format
 - styled-components, zod
 - swagger-ui, TypeScript, ESLint
 
-### 8.5.3 Deployment Architecture
+#### 8.5.3 Deployment Architecture
 
 **Backend**:
 
@@ -852,3 +957,71 @@ pnpm format
 
 - Backend: Database credentials, auth credentials
 - Frontend: `BACKEND_API_URL`, `AUTH_USERNAME`, `AUTH_PASSWORD`
+
+## 9\. Size and Performance
+
+### 9.1 Dimensioning Characteristics
+
+* **User Base**: Designed for small to medium user groups (hundreds to low thousands of concurrent users).
+* **Data Volume**: Each user may create daily diary entries, each with up to 5 images (max 5MB each). The system must efficiently handle millions of entries and associated images over time.
+* **Storage**: Images are compressed and stored securely; metadata and text data are stored in a relational database (PostgreSQL).
+
+### 9.2 Performance Constraints
+
+* **Frontend**
+  * Form rendering: \< 1 second
+  * Calendar/timeline rendering: \< 2 seconds
+  * Chart/statistics rendering: \< 1 second
+* **Backend**
+  * API response time: 95% of requests handled within 2 seconds (see ASR Performance scenario)
+  * Image upload: \< 5 seconds per image (including compression and validation)
+* **Scalability**
+  * Database indexing on user and date fields for fast queries
+  * Image storage can be offloaded to cloud storage for horizontal scaling
+  * Caching strategies for frequently accessed data (e.g., timeline, statistics)
+
+### 9.3 Bottlenecks & Mitigation
+
+* **Image Processing**: Compression and validation are performed asynchronously to avoid blocking main request threads.
+* **Database Load**: Read-heavy operations (timeline, statistics) are optimized with indexes and can be cached.
+* **Network**: Large image uploads are chunked and validated client-side before transmission.
+
+## 10\. Quality
+
+### 10.1 Security
+
+* **Authentication**: All endpoints require user authentication (JWT or session-based).
+* **Authorization**: Users can only access their own data.
+* **Data Protection**: Images are encrypted at rest; EXIF metadata is stripped for privacy.
+* **Input Validation**: Strict validation on all user inputs (form fields, file types, sizes).
+
+### 10.2 Reliability & Availability
+
+* **Error Handling**: Centralized exception handling in the backend; user-friendly error messages in the frontend (see ASR Availability scenario).
+* **Health Checks**: Health check endpoints and monitoring for backend and database.
+* **Data Integrity**: Transactions ensure atomicity for diary entry creation (entry and images).
+* **User Notification**: If the DB is unreachable, a warning is displayed in the header (see ASR).
+
+### 10.3 Maintainability & Modifiability
+
+* **Modular Architecture**: Layered architecture with clear boundaries (see ASR 3-tier architecture decision).
+* **Code Quality**: Linting, formatting, and automated tests (unit/integration).
+* **Documentation**: API and code documentation, onboarding guides.
+* **Extensibility**: RESTful, versioned APIs; component-based frontend; service/repository pattern in backend.
+* **Configuration**: Externalized configuration for easy environment changes.
+
+### 10.4 Testability
+
+* **Automated Testing**: CI/CD pipeline with automated frontend and backend tests (see ASR Testability scenario).
+* **Mock Services**: Use of test containers and mock services for isolated testing.
+* **Dependency Injection**: For testable components and clear separation of concerns.
+
+### 10.5 Usability
+
+* **User Experience**: Intuitive navigation, responsive design, clear error messages, and feedback systems (see ASR Usability scenario).
+* **Accessibility**: WCAG-compliant color schemes and keyboard navigation.
+
+### 10.6 Privacy & Safety
+
+* **GDPR Compliance**: User data can be exported or deleted on request.
+* **Access Logging**: All access to sensitive data is logged and monitored.
