@@ -15,7 +15,10 @@
 
 ## 5\. Logical View
 ### 5.1 Overview
-**Frontend Package Hierarchy:**
+The DermaTrack system follows a **3-tier architecture** with a clear separation between frontend (Next.js), backend (Spring Boot), and the data layer. The architecture is modular and uses proven patterns for scalability and maintainability.
+
+### Frontend Package Hierarchy:
+
 src/
 ├── app/ # Next.js App Router (Pages & Layouts)
 ├── components/ # Atomic Design Components
@@ -32,7 +35,8 @@ src/
 
 <img width="470" height="500" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
-**Backend Package Hierarchy:**
+### Backend Package Hierarchy:
+
 de.dermatrack.backend/
 ├── config/ # Application Configuration
 ├── auth/ # Authentication Module
@@ -43,13 +47,14 @@ de.dermatrack.backend/
 │ ├── service/ # Business Logic
 │ └── mock/ # Test Data
 └── exception/ # Global Exception Handling
-The DermaTrack system follows a 3-tier architecture with a clear separation between frontend (Next.js), backend (Spring Boot), and the data layer. The architecture is modular and uses proven patterns for scalability and maintainability.
 
 <img width="470" height="500" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
 
 
 ### 5.2 Architecturally Significant Design Packages
-**Frontend Architecture**
+### Frontend Architecture
+
+```plantuml
 @startuml
 !theme plain
 skinparam packageStyle rectangle
@@ -334,7 +339,8 @@ package "types" {
   class ThemeTypes <<Type>>
 }
 @enduml
-
+```
+```plantuml
 @startuml
 !theme plain
 skinparam packageStyle rectangle
@@ -494,6 +500,7 @@ DashboardController -down-> GlobalExceptionHandler
 TimelineController -down-> GlobalExceptionHandler
 StatisticsController -down-> GlobalExceptionHandler
 @enduml
+```
 
 ### 5.3 Use-Case Realizations
 UCRS for [Daily Tracking](./UCRS-Daily-Tracking)
@@ -512,25 +519,336 @@ Communication between frontend and backend occurs via HTTP REST API calls with J
 The following sequence diagrams illustrate the runtime interactions for key use cases (see FR-00x). Each diagram shows the flow of control and data between the user, frontend, backend, and database.
 
 FR001:
+
 <img width="470" height="500" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
 
 FR002:
+
 <img width="470" height="500" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
 
 FR003:
+
 <img width="470" height="500" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
 
 FR004:
+
 <img width="470" height="500" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
 
 FR005:
+
 <img width="470" height="500" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
 
 FR006:
+
 <img width="470" height="500" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
 
 FR007:
+
 <img width="470" height="500" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
 
 FR008:
+
 <img width="470" height="500" alt="FR008" src="Images\FR008SequenceDiagramm.png" />
+
+## 7\. Deployment View
+
+## 8\. Implementation View
+## 8.1 Overview
+
+DermaTrack follows a **three-tier layered architecture** with separation between presentation, business logic, and data access:
+
+- **Frontend**: Next.js 16 with React 19 (TypeScript)
+- **Backend**: Spring Boot 3.5.6 with Java 21
+
+### Layer Communication
+
+```mermaid
+flowchart TB
+    subgraph Frontend["Frontend Layer"]
+        A[Next.js React<br/>TypeScript]
+    end
+
+    subgraph Backend["Backend Layer"]
+        B[REST Controller<br/>Spring Web]
+        BB[REST Controller<br/>Spring Web]
+        BBB[REST Controller<br/>Spring Web]
+        C[Business Service<br/>Spring Service]
+        CC[Business Service<br/>Spring Service]
+        CCC[Business Service<br/>Spring Service]
+        B -->|Inject| C
+        BB -->|Inject| CC
+        BBB -->|Inject| CCC
+    end
+
+    subgraph Data["Data Layer"]
+        D[JPA Repositories<br/>Spring Data]
+        E[(PostgreSQL<br/>Database)]
+        D -->|SQL| E
+    end
+
+    Frontend -->|REST API /api/*| Backend
+    C -->|Inject| Data
+    CC -->|Inject| Data
+    CCC -->|Inject| Data
+```
+
+---
+
+## 8.2 Layers
+
+### 8.2.1 Frontend Layer Structure
+
+**Location**: `/frontend/src/`
+
+#### Presentation Layer (UI Components)
+
+**Components** follow **Atomic Design** pattern:
+
+- **Atoms** (`components/atoms/`): Button, Icon, Text, Headline, Slider
+- **Molecules** (`components/molecules/`): Input, TextArea
+- **Organisms** (`components/organisms/`): Complex feature components
+- **Templates** (`components/templates/`): Page layouts (login, registration, daily-tracking, swagger, test-template)
+- **Pages** (`app/`): Route handlers (login, register, tracking/daily, swagger, test)
+
+#### Business Layer (Logic & State)
+
+- **Context** (`context/`): Theme management (ThemeContext)
+- **Hooks** (`hooks/`): Custom React hooks (useTheme)
+- **Validation** (`validation/`): Zod schemas for form validation
+- **Services** (`services/`): API integration (health checks, backend communication)
+
+#### Data Access Layer (API Communication)
+
+- **Backend Client** (`lib/backend-client.ts`): HTTP client with authentication
+- **API Routes** (`app/api/`): Server-side API proxy (diary routes, swagger docs)
+- **Types** (`types/`): TypeScript interfaces for API models
+
+---
+
+### 8.2.2 Backend Layer Structure
+
+**Location**: `/backend/src/main/java/de/dermatrack/backend/`
+
+#### Controller Layer (API Endpoints)
+
+**Location**: `*/api/controller/`
+
+- **REST Controllers** with `/api` prefix (via ApiConfig)
+- **Responsibilities**: Request/response handling, HTTP status codes, parameter validation
+
+#### Service Layer (Business Logic)
+
+**Location**: `*/service/`
+
+- **Services** annotated with `@Service`
+- `Service`:
+  - Business rules enforcement
+  - Transaction management
+  - Data validation
+  - Exception handling for business logic violations
+- **Dependencies**: Injects repositories via constructor
+- **Exception Handling**: `GlobalExceptionHandler` (@RestControllerAdvice)
+  - Validation errors
+  - ResourceNotFoundException
+  - AccessDeniedException
+
+#### Repository Layer (Data Access)
+
+**Location**: `*/api/repository/`
+
+- **JPA Repositories** extending `JpaRepository`
+- CRUD operations and data manipulation
+- **Models** (`*/api/model/`): JPA entities (DiaryEntry, AppUser, ...)
+- **Database Profiles**:
+  - `local-h2`: H2 in-memory (fast development)
+  - `local-neon`: PostgreSQL cloud (dev environment)
+  - `prod`: PostgreSQL (production)
+
+---
+
+## 8.3 Code Organization and Module Dependencies
+
+### 8.3.1 Backend Package Organization (Domain-Driven Design)
+
+```txt
+de.dermatrack.backend/
+├── config/           # Cross-cutting configuration
+│   ├── SecurityConfig, CorsConfig, ApiConfig
+│   ├── DatabaseConfig, JacksonConfig
+├── domain/            # Domain
+│   ├── api/controller/    → Controller
+│   ├── api/model/         → Schema (JPA entity)
+│   ├── api/repository/    → Data manipulation
+│   ├── service/           → Service
+│   └── mock/              → Mock data generation
+├── domain/            # Domain
+│   ├── api/controller/    → Controller
+│   ├── api/model/         → Schema (JPA entity)
+│   ├── api/repository/    → Data manipulation
+│   ├── service/           → Service
+│   └── mock/              → Mock data generation
+└── exception/        # Global exception handling
+    ├── GlobalExceptionHandler
+    ├── ResourceNotFoundException
+    └── ErrorResponse
+```
+
+**Dependency Flow**: Controller → Service → Repository → Entity
+
+### 8.3.2 Frontend Module Organization (Feature-based + Atomic Design)
+
+```txt
+frontend/src/
+├── app/              # Next.js App Router (pages)
+│   ├── layout.tsx, page.tsx
+│   ├── api/          → Server-side API routes
+│   ├── login/, register/, swagger/, tracking/
+├── components/       # UI component hierarchy
+│   ├── atoms/        → Base components (no dependencies)
+│   ├── molecules/    → Depends on atoms
+│   ├── organisms/    → Depends on molecules/atoms
+│   └── templates/    → Depends on organisms/molecules/atoms
+├── context/          # Global state management
+├── hooks/            # Reusable React hooks → Depends on context
+├── lib/              # Utility libraries
+│   ├── backend-client.ts  → API communication
+│   ├── themes.ts          → Theme definitions
+├── services/         # API services → Depends on lib/backend-client
+├── types/            # TypeScript type definitions (no dependencies)
+└── validation/       # Zod schemas → Depends on types
+```
+
+**Dependency Flow**: Pages → Templates → Organisms → Molecules → Atoms
+
+### 8.3.3 Module Dependencies
+
+#### Backend Dependencies
+
+- **Controllers** depend on: Services, Models, Spring Web annotations
+- **Services** depend on: Repositories, Models, Spring annotations
+- **Repositories** depend on: Models, Spring Data JPA
+- **Config** classes depend on: Spring Security, Spring Web
+- **Exception handlers** depend on: Spring Web, custom exceptions
+
+#### Frontend Dependencies
+
+- **Pages** depend on: Templates, Services, Context
+- **Templates** depend on: Organisms, Molecules, Atoms
+- **Components** depend on: Styled-components, Theme context
+- **Services** depend on: Backend client, Types
+- **Validation** depends on: Zod, Types
+- **Backend client** depends on: Node fetch API, environment variables
+
+---
+
+## 8.4 Key Implementation Decisions
+
+- **UUID Primary Keys**: For distributed system compatibility
+- **Profile-Based Config**: Easy environment switching (H2 ↔ PostgreSQL)
+- **Atomic Design**: Consistent, reusable component hierarchy
+- **Validation**: Bean Validation (backend), Zod (frontend)
+- **API Prefix**: Global `/api` for all REST endpoints
+- **Styled Components**: CSS-in-JS with theme support
+
+---
+
+## 8.5 Build and Packaging Strategy
+
+### 8.5.1 Backend Build (Maven)
+
+**Build Tool**: Apache Maven 3
+**Build File**: `pom.xml`
+
+```bash
+# Clean and build
+mvn clean package
+
+# Build with specific profile
+mvn clean package -P local     # H2 database
+mvn clean package -P prod      # PostgreSQL
+
+# Run tests
+mvn test
+
+# Run application
+java -jar target/backend-0.0.1-SNAPSHOT.jar
+```
+
+**Output Artifacts**:
+
+- JAR file: `target/backend-0.0.1-SNAPSHOT.jar`
+- Compiled classes: `target/classes/`
+- Test classes: `target/test-classes/`
+
+**Packaging Strategy**:
+
+- Spring Boot Maven Plugin creates executable JAR
+- All dependencies bundled (fat JAR)
+- Profile-specific configurations included
+
+**Key Dependencies**:
+
+- Spring Boot starters (web, data-jpa, security, validation)
+- PostgreSQL driver, H2 database
+- Lombok, SpringDoc OpenAPI, DataFaker
+
+### 8.5.2 Frontend Build (pnpm + Next.js)
+
+**Package Manager**: pnpm 10.23.0
+**Build Files**: `package.json`, `next.config.ts`
+
+```bash
+# Install dependencies
+pnpm install
+
+# Development server (with Turbopack)
+pnpm dev
+
+# Production build
+pnpm build
+
+# Start production server
+pnpm start
+
+# Linting and formatting
+pnpm lint
+pnpm format
+```
+
+**Output Artifacts**:
+
+- Optimized bundle: `.next/` directory
+- Static assets: `.next/static/`
+- Server components: `.next/server/`
+
+**Packaging Strategy**:
+
+- Next.js optimizes and bundles React components
+- Server-side rendering (SSR) + Static Site Generation (SSG)
+- Code splitting for optimal loading
+- Turbopack for faster builds
+
+**Key Dependencies**:
+
+- next, react, react-dom
+- styled-components, zod
+- swagger-ui, TypeScript, ESLint
+
+### 8.5.3 Deployment Architecture
+
+**Backend**:
+
+- Deployed as standalone Spring Boot application
+- Runs on port 8080 (default)
+- Docker support via `Dockerfile`
+
+**Frontend**:
+
+- Deployed as Next.js application
+- Runs on port 3000 (default)
+- Can be deployed to Vercel, Docker, or standalone Node.js server
+
+**Environment Variables**:
+
+- Backend: Database credentials, auth credentials
+- Frontend: `BACKEND_API_URL`, `AUTH_USERNAME`, `AUTH_PASSWORD`
