@@ -120,7 +120,7 @@ src/
 ├── context/ # React Context Providers
 └── constants/ # Application Constants
 ```
-<img width="700" height="500" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
+<img width="900" height="600" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
 ### Backend Package Hierarchy:
 ```txt
@@ -135,7 +135,7 @@ de.dermatrack.backend/
 │ └── mock/ # Test Data
 └── exception/ # Global Exception Handling
 ```
-<img width="700" height="500" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
+<img width="900" height="600" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
 
 
 ### 5.2 Architecturally Significant Design Packages
@@ -607,31 +607,31 @@ The following sequence diagrams illustrate the runtime interactions for key use 
 
 FR001:
 
-<img width="550" height="500" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
 
 FR002:
 
-<img width="550" height="500" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
 
 FR003:
 
-<img width="550" height="500" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
 
 FR004:
 
-<img width="550" height="500" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
 
 FR005:
 
-<img width="550" height="500" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
 
 FR006:
 
-<img width="550" height="500" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
 
 FR007:
 
-<img width="550" height="500" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
+<img width="550" height="700" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
 
 FR008:
 
