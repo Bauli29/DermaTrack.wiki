@@ -138,10 +138,10 @@ de.dermatrack.backend/
 
 ### 5.2 Architecturally Significant Design Packages
 #### Frontend Architecture
-<img width="1100" height="600" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
+<img width="1100" height="500" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
 #### Backend Architecture
-<img width="1100" height="600" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
+<img width="1100" height="500" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
 
 ## Layer Responsibilities
 ### Frontend Layers:
@@ -180,35 +180,35 @@ The following sequence diagrams illustrate the runtime interactions for key use 
 
 FR001:
 
-<img width="550" height="700" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
 
 FR002:
 
-<img width="550" height="700" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
 
 FR003:
 
-<img width="550" height="700" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
 
 FR004:
 
-<img width="550" height="700" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
 
 FR005:
 
-<img width="550" height="700" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
 
 FR006:
 
-<img width="550" height="700" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
 
 FR007:
 
-<img width="550" height="700" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
 
 FR008:
 
-<img width="550" height="500" alt="FR008" src="Images\FR008SequenceDiagramm.png" />
+<img width="600" height="800" alt="FR008" src="Images\FR008SequenceDiagramm.png" />
 
 ## 7\. Deployment View
 The DermaTrack system is deployed as follows:
