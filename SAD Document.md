@@ -138,10 +138,10 @@ de.dermatrack.backend/
 
 ### 5.2 Architecturally Significant Design Packages
 #### Frontend Architecture
-<img width="1100" height="500" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
+<img width="1100" height="400" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
 #### Backend Architecture
-<img width="1100" height="500" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
+<img width="1100" height="400" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
 
 ## Layer Responsibilities
 ### Frontend Layers:
