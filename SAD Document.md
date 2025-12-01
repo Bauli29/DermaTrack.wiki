@@ -104,7 +104,7 @@ Notation and artifacts: UML-style diagrams (PlantUML), Mermaid flowcharts, OpenA
 ### 5.1 Overview
 The DermaTrack system follows a **3-tier architecture** with a clear separation between frontend (Next.js), backend (Spring Boot), and the data layer. The architecture is modular and uses proven patterns for scalability and maintainability.
 
-### Frontend Package Hierarchy:
+#### Frontend Package Hierarchy:
 ```txt
 src/
 ├── app/ # Next.js App Router (Pages & Layouts)
@@ -120,9 +120,9 @@ src/
 ├── context/ # React Context Providers
 └── constants/ # Application Constants
 ```
-<img width="900" height="600" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
-### Backend Package Hierarchy:
+
+#### Backend Package Hierarchy:
 ```txt
 de.dermatrack.backend/
 ├── config/ # Application Configuration
@@ -135,459 +135,32 @@ de.dermatrack.backend/
 │ └── mock/ # Test Data
 └── exception/ # Global Exception Handling
 ```
-<img width="900" height="600" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
-
 
 ### 5.2 Architecturally Significant Design Packages
-### Frontend Architecture
+#### Frontend Architecture
+<img width="1100" height="600" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
 
-```plantuml
-@startuml
-!theme plain
-skinparam packageStyle rectangle
-skinparam linetype ortho
-skinparam nodesep 60
-skinparam ranksep 80
-skinparam classAttributeIconSize 0
+#### Backend Architecture
+<img width="1100" height="600" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
 
-skinparam class {
-  BackgroundColor<<Page>> LightBlue
-  BackgroundColor<<Template>> LightGreen
-  BackgroundColor<<Organism>> LightYellow
-  BackgroundColor<<Molecule>> Wheat
-  BackgroundColor<<Atom>> LightCoral
-  BackgroundColor<<Hook>> Lavender
-  BackgroundColor<<Lib>> LightGray
-  BackgroundColor<<Context>> Pink
-  BackgroundColor<<Type>> LightCyan
-  
-  BorderColor Black
-  ArrowColor Black
-  FontStyle bold
-}
+## Layer Responsibilities
+### Frontend Layers:
+- **App Layer:** Next.js routing and page components
+- **Component Layer:** Reusable UI components following Atomic Design
+- **Service Layer:** Backend communication and business logic
+- **Utils Layer:** Utility functions and configuration
 
-' App Router Pages
-package "app" {
-  class LoginPage <<Page>>
-  class RegisterPage <<Page>>
-  class TrackingDailyPage <<Page>>
-  class ProfilePage <<Page>>
-  class DashboardPage <<Page>>
-  class TimelinePage <<Page>>
-  class StatisticsPage <<Page>>
-  class SwaggerPage <<Page>>
-  class RootLayout <<Page>>
-}
+### Backend Layers:
+- **Controller Layer:** REST API endpoints and request/response handling
+- **Service Layer:** Business logic and data validation
+- **Repository Layer:** Data access and persistence
+- **Configuration Layer:** Spring Boot configuration and security
 
-' Templates
-package "templates" {
-  class LoginTemplate <<Template>> {
-    +onSubmit(): void
-  }
-  
-  class RegistrationTemplate <<Template>> {
-    +onSubmit(): void
-  }
-  
-  class DailyTrackingTemplate <<Template>> {
-    +onSave(): void
-  }
-  
-  class ProfileTemplate <<Template>> {
-    +onSave(): void
-  }
-  
-  class DashboardTemplate <<Template>> {
-    +onNavigateToEntry(): void
-  }
-  
-  class TimelineTemplate <<Template>> {
-    +onDateSelect(date: Date): void
-  }
-  
-  class StatisticsTemplate <<Template>> {
-    +onExport(): void
-  }
-  
-  class SwaggerTemplate <<Template>>
-}
+## Dependencies
 
-' Organisms
-package "organisms" {
-  class ProfileForm <<Organism>> {
-    +userData: UserProfile
-    +onSubmit(): void
-  }
-  
-  class DashboardOverview <<Organism>> {
-    +stats: DashboardStats
-    +onNewEntry(): void
-  }
-  
-  class Calendar <<Organism>> {
-    +currentMonth: Date
-    +entries: DiaryEntry[]
-    +onDateClick(): void
-  }
-  
-  class StatisticsCharts <<Organism>> {
-    +data: StatisticsData
-  }
-}
-
-' Molecules
-package "molecules" {
-  class TextArea <<Molecule>> {
-    +value: string
-    +onChange(): void
-  }
-  
-  class StatCard <<Molecule>> {
-    +title: string
-    +value: string | number
-    +trend: string
-  }
-  
-  class CalendarDay <<Molecule>> {
-    +date: Date
-    +hasData: boolean
-    +severity: number
-    +onClick(): void
-  }
-  
-  class ChartCard <<Molecule>> {
-    +title: string
-    +data: any[]
-    +type: string
-  }
-  
-  class TimeRangeSelector <<Molecule>> {
-    +selectedRange: string
-    +onChange(): void
-  }
-}
-
-' Atoms
-package "atoms" {
-  class Button <<Atom>> {
-    +variant: string
-    +size: string
-    +onClick(): void
-  }
-  
-  class Input <<Atom>> {
-    +type: string
-    +value: string
-    +onChange(): void
-  }
-  
-  class Slider <<Atom>> {
-    +min: number
-    +max: number
-    +value: number
-    +onChange(): void
-  }
-  
-  class Icon <<Atom>> {
-    +name: string
-    +size: number
-  }
-  
-  class Badge <<Atom>> {
-    +variant: string
-  }
-}
-
-' Hooks
-package "hooks" {
-  class useTheme <<Hook>> {
-    +theme: ThemeType
-    +toggleTheme(): void
-  }
-  
-  class useProfile <<Hook>> {
-    +profile: UserProfile
-    +updateProfile(): Promise<void>
-    +deleteAccount(): Promise<void>
-  }
-  
-  class useDashboard <<Hook>> {
-    +stats: DashboardStats
-    +fetchStats(): Promise<void>
-  }
-  
-  class useTimeline <<Hook>> {
-    +entries: DiaryEntry[]
-    +currentMonth: Date
-    +fetchEntries(): Promise<void>
-  }
-  
-  class useStatistics <<Hook>> {
-    +data: StatisticsData
-    +timeRange: string
-    +fetchStatistics(): Promise<void>
-    +exportData(): Promise<void>
-  }
-}
-
-' Lib
-package "lib" {
-  class BackendClient <<Lib>> {
-    +BACKEND_API_URL: string
-    +backendFetch<T>(): Promise<T>
-  }
-  
-  class ClientLayout <<Lib>>
-  class StyledComponentsRegistry <<Lib>>
-  class ThemeUtils <<Lib>>
-  class ValidationHelper <<Lib>> {
-    +validateEmail(): boolean
-    +validatePassword(): boolean
-  }
-  
-  class DateHelper <<Lib>> {
-    +formatDate(): string
-    +isToday(): boolean
-    +isFuture(): boolean
-  }
-}
-
-' Context
-package "context" {
-  class ThemeContext <<Context>> {
-    +theme: ThemeType
-    +toggleTheme(): void
-  }
-}
-
-' Page to Template
-LoginPage -down-> LoginTemplate
-RegisterPage -down-> RegistrationTemplate
-TrackingDailyPage -down-> DailyTrackingTemplate
-ProfilePage -down-> ProfileTemplate
-DashboardPage -down-> DashboardTemplate
-TimelinePage -down-> TimelineTemplate
-StatisticsPage -down-> StatisticsTemplate
-SwaggerPage -down-> SwaggerTemplate
-
-' Template to Organism
-ProfileTemplate -down-> ProfileForm
-DashboardTemplate -down-> DashboardOverview
-TimelineTemplate -down-> Calendar
-StatisticsTemplate -down-> StatisticsCharts
-
-' Template to Hook
-ProfileTemplate -right-> useProfile
-DashboardTemplate -right-> useDashboard
-TimelineTemplate -right-> useTimeline
-StatisticsTemplate -right-> useStatistics
-ClientLayout -right-> useTheme
-
-' Organism to Molecule
-ProfileForm -down-> Input
-ProfileForm -down-> Button
-DashboardOverview -down-> StatCard
-DashboardOverview -down-> Button
-Calendar -down-> CalendarDay
-StatisticsCharts -down-> ChartCard
-StatisticsCharts -down-> TimeRangeSelector
-
-' Template to Molecule (Direct)
-DailyTrackingTemplate -down-> TextArea
-DailyTrackingTemplate -down-> Slider
-DailyTrackingTemplate -down-> Button
-LoginTemplate -down-> Input
-LoginTemplate -down-> Button
-RegistrationTemplate -down-> Input
-RegistrationTemplate -down-> Button
-
-' Molecule to Atom
-StatCard -down-> Icon
-StatCard -down-> Badge
-CalendarDay -down-> Badge
-
-' Hook to Lib
-useProfile -down-> BackendClient
-useDashboard -down-> BackendClient
-useTimeline -down-> BackendClient
-useStatistics -down-> BackendClient
-useTimeline -down-> DateHelper
-useTheme -down-> ThemeContext
-
-' Lib Dependencies
-BackendClient -down-> ValidationHelper
-
-' Types (ganz unten)
-package "types" {
-  class DiaryTypes <<Type>>
-  class UserTypes <<Type>>
-  class StatisticsTypes <<Type>>
-  class DashboardTypes <<Type>>
-  class ThemeTypes <<Type>>
-}
-@enduml
-```
-```plantuml
-@startuml
-!theme plain
-skinparam packageStyle rectangle
-skinparam linetype ortho
-skinparam nodesep 50
-skinparam ranksep 60
-skinparam classAttributeIconSize 0
-
-skinparam class {
-  BackgroundColor<<Config>> LightSalmon
-  BackgroundColor<<Controller>> LightGreen
-  BackgroundColor<<Service>> LightYellow
-  BackgroundColor<<Repository>> Wheat
-  BackgroundColor<<Entity>> LightBlue
-  BackgroundColor<<Exception>> Pink
-  
-  BorderColor Black
-  ArrowColor Black
-}
-
-' Config (vereinfacht)
-package "config" {
-  class SecurityConfig <<Config>>
-  class DatabaseConfig <<Config>>
-  class ApiConfig <<Config>>
-}
-
-' Entities
-package "entities" {
-  class AppUser <<Entity>> {
-    -id: UUID
-    -email: String
-    -passwordHash: String
-  }
-  
-  class DiaryEntry <<Entity>> {
-    -id: UUID
-    -overallRating: Integer
-    -notes: String
-    -createdAt: OffsetDateTime
-    -user: AppUser
-  }
-  
-  class StatisticsData <<Entity>> {
-    -correlations: List<Correlation>
-  }
-  
-  class DashboardStats <<Entity>> {
-    -totalEntries: long
-    -symptomTrend: String
-  }
-}
-
-' Repositories
-package "repositories" {
-  interface IAppUserRepository <<Repository>> {
-    +findByEmail(): Optional<AppUser>
-    +save(): AppUser
-    +deleteById(): void
-  }
-  
-  interface IDiaryEntryRepository <<Repository>> {
-    +findByUserId(): List<DiaryEntry>
-    +findByUserIdAndCreatedAtBetween(): List<DiaryEntry>
-    +save(): DiaryEntry
-  }
-}
-
-' Services
-package "services" {
-  class UserService <<Service>> {
-    +getProfile(): AppUser
-    +updateProfile(): AppUser
-    +deleteAccount(): void
-  }
-  
-  class DiaryService <<Service>> {
-    +findAll(): List<DiaryEntry>
-    +create(): DiaryEntry
-    +update(): DiaryEntry
-  }
-  
-  class DashboardService <<Service>> {
-    +calculateDashboardStats(): DashboardStats
-  }
-  
-  class TimelineService <<Service>> {
-    +getEntriesForMonth(): List<DiaryEntry>
-  }
-  
-  class StatisticsService <<Service>> {
-    +calculateStatistics(): StatisticsData
-    +exportToFormat(): byte[]
-  }
-}
-
-' Controllers
-package "controllers" {
-  class UserController <<Controller>> {
-    +getUserProfile()
-    +updateUserProfile()
-    +deleteAccount()
-  }
-  
-  class DiaryController <<Controller>> {
-    +getAllDiaryEntries()
-    +createDiaryEntry()
-  }
-  
-  class DashboardController <<Controller>> {
-    +getDashboardStats()
-  }
-  
-  class TimelineController <<Controller>> {
-    +getTimelineEntries()
-  }
-  
-  class StatisticsController <<Controller>> {
-    +getStatistics()
-    +exportStatistics()
-  }
-}
-
-' Exception
-package "exception" {
-  class GlobalExceptionHandler <<Exception>> {
-    +handleResourceNotFound()
-    +handleValidationException()
-  }
-}
-
-' Controller to Service
-UserController -down-> UserService
-DiaryController -down-> DiaryService
-DashboardController -down-> DashboardService
-TimelineController -down-> TimelineService
-StatisticsController -down-> StatisticsService
-
-' Service to Repository
-UserService -down-> IAppUserRepository
-DiaryService -down-> IDiaryEntryRepository
-DashboardService -down-> IDiaryEntryRepository
-TimelineService -down-> IDiaryEntryRepository
-StatisticsService -down-> IDiaryEntryRepository
-
-' Repository to Entity
-IAppUserRepository -down-> AppUser
-IDiaryEntryRepository -down-> DiaryEntry
-
-' Entity Relationships
-DiaryEntry -right-> AppUser
-
-' Exception Handling
-UserController -down-> GlobalExceptionHandler
-DiaryController -down-> GlobalExceptionHandler
-DashboardController -down-> GlobalExceptionHandler
-TimelineController -down-> GlobalExceptionHandler
-StatisticsController -down-> GlobalExceptionHandler
-@enduml
-```
+- Frontend components follow Atomic Design (atoms → molecules → organisms → templates)
+- Backend follows standard Spring Boot layering (Controller → Service → Repository)
+- Both layers communicate via REST API using JSON
 
 ### 5.3 Use-Case Realizations
 - UCRS for [Daily Tracking](./UCRS-Daily-Tracking)
