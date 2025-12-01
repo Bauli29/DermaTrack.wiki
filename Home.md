@@ -48,7 +48,7 @@
 - Architectural Decisions
 - Design Patterns
 
-## [Software Architecture Document (SAD)](./SAD-Documentation)
+## [Software Architecture Document (SAD)](./SAD)
 - Introduction
 - Architectural Representation
 - Architectural Goals and Constraints 
