@@ -48,6 +48,16 @@
 - Architectural Decisions
 - Design Patterns
 
+## [SAD Documentation](./SAD Documentation)
+- Introduction
+-  Architectural Representation
+- Architectural Goals and Constraints 
+- Use-Case View
+- Logical View
+- Process View
+- Deployment View
+- Size and Performance  
+- Quality  
 ---
 
 ### Project Information
