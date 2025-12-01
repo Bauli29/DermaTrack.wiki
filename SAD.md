@@ -98,7 +98,19 @@ Notation and artifacts: UML-style diagrams (PlantUML), Mermaid flowcharts, OpenA
 - Browser / platform: Web-first design; mobile support via responsive UI rather than native apps.
 
 ## 4\. Use-Case View
-<img width="700" height="500" alt="Use-Case Diagram" src="Images\UseCaseDiagram.png" />
+### 4.1 Architecturally Significant Use Cases
+| Use Case (ID) | Description / Purpose | Architectural Relevance |
+| --- | --- | --- |
+| **FR-001: User Registration** | A new user registers (e.g., email, password, etc.). | Core functionality for authentication and user management; defines how user data is stored and processed. |
+| **FR-002: User Authentication** | A user logs in; includes “forgot password” → reset flow. | Important for security, session management, access control; impacts auth service, session/token handling, backend–frontend interaction. |
+| **FR-003: Profile Management** | The user can manage/edit their profile (e.g., personal data). | User management + persistence of user profiles → affects database, API, and UI. |
+| **FR-004: Logout** | The user can log out / end their session. | Security-relevant use case; important for session/token management. |
+| **FR-005: Dashboard** | After login: access to a dashboard with an overview of user data / functions. | Central entry component — combines multiple architectural components: backend API, data access, templates/frontend. |
+| **FR-006: Timeline Visualization** | Visualization of historical data/entries (e.g., tracking entries over time) — timeline or similar. | Shows how stored data is used and displayed; affects data queries, performance, UI rendering. |
+| **FR-007: Daily Tracking** | The user enters daily factors (e.g., food, stress, weather…) and symptoms — possibly with skin image uploads. | Very central to the product goal (“Skin Health Tracking”). Impacts many architecture areas: UI forms, upload/file handling, validation, storage, data model, possibly image processing. |
+| **FR-008: Viewing Statistics** | The user can view statistics about past entries (e.g., charts, evaluations). | Data analysis & visualization → affects data aggregation, backend logic, possibly charting/frontend libraries. |
+
+<img width="700" height="500" alt="Use-Case Diagram" src="Images\UseCaseSAD.png" />
 
 ## 5\. Logical View
 ### 5.1 Overview
