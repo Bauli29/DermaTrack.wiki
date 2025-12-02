@@ -371,12 +371,6 @@ de.dermatrack.backend/
 │   ├── api/repository/    → Data manipulation
 │   ├── service/           → Service
 │   └── mock/              → Mock data generation
-├── domain/            # Domain
-│   ├── api/controller/    → Controller
-│   ├── api/model/         → Schema (JPA entity)
-│   ├── api/repository/    → Data manipulation
-│   ├── service/           → Service
-│   └── mock/              → Mock data generation
 └── exception/        # Global exception handling
     ├── GlobalExceptionHandler
     ├── ResourceNotFoundException
