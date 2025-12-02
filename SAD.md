@@ -537,15 +537,18 @@ pnpm format
 - Backend: Database credentials, auth credentials
 - Frontend: `BACKEND_API_URL`, `AUTH_USERNAME`, `AUTH_PASSWORD`
 
-## 9\. Size and Performance
+## 9\. Data View
+Entity-Relationship diagram & Database schema: tbd (to be determined).
 
-### 9.1 Dimensioning Characteristics
+## 10\. Size and Performance
+
+### 10.1 Dimensioning Characteristics
 
 * **User Base**: Designed for small to medium user groups (hundreds to low thousands of concurrent users).
 * **Data Volume**: Each user may create daily diary entries, each with up to 5 images (max 5MB each). The system must efficiently handle millions of entries and associated images over time.
 * **Storage**: Images are compressed and stored securely; metadata and text data are stored in a relational database (PostgreSQL).
 
-### 9.2 Performance Constraints
+### 10.2 Performance Constraints
 
 * **Frontend**
   * Form rendering: \< 1 second
@@ -559,29 +562,29 @@ pnpm format
   * Image storage can be offloaded to cloud storage for horizontal scaling
   * Caching strategies for frequently accessed data (e.g., timeline, statistics)
 
-### 9.3 Bottlenecks & Mitigation
+### 10.3 Bottlenecks & Mitigation
 
 * **Image Processing**: Compression and validation are performed asynchronously to avoid blocking main request threads.
 * **Database Load**: Read-heavy operations (timeline, statistics) are optimized with indexes and can be cached.
 * **Network**: Large image uploads are chunked and validated client-side before transmission.
 
-## 10\. Quality
+## 11\. Quality
 
-### 10.1 Security
+### 11.1 Security
 
 * **Authentication**: All endpoints require user authentication (JWT or session-based).
 * **Authorization**: Users can only access their own data.
 * **Data Protection**: Images are encrypted at rest; EXIF metadata is stripped for privacy.
 * **Input Validation**: Strict validation on all user inputs (form fields, file types, sizes).
 
-### 10.2 Reliability & Availability
+### 11.2 Reliability & Availability
 
 * **Error Handling**: Centralized exception handling in the backend; user-friendly error messages in the frontend (see ASR Availability scenario).
 * **Health Checks**: Health check endpoints and monitoring for backend and database.
 * **Data Integrity**: Transactions ensure atomicity for diary entry creation (entry and images).
 * **User Notification**: If the DB is unreachable, a warning is displayed in the header (see ASR).
 
-### 10.3 Maintainability & Modifiability
+### 11.3 Maintainability & Modifiability
 
 * **Modular Architecture**: Layered architecture with clear boundaries (see ASR 3-tier architecture decision).
 * **Code Quality**: Linting, formatting, and automated tests (unit/integration).
@@ -589,18 +592,18 @@ pnpm format
 * **Extensibility**: RESTful, versioned APIs; component-based frontend; service/repository pattern in backend.
 * **Configuration**: Externalized configuration for easy environment changes.
 
-### 10.4 Testability
+### 11.4 Testability
 
 * **Automated Testing**: CI/CD pipeline with automated frontend and backend tests (see ASR Testability scenario).
 * **Mock Services**: Use of test containers and mock services for isolated testing.
 * **Dependency Injection**: For testable components and clear separation of concerns.
 
-### 10.5 Usability
+### 11.5 Usability
 
 * **User Experience**: Intuitive navigation, responsive design, clear error messages, and feedback systems (see ASR Usability scenario).
 * **Accessibility**: WCAG-compliant color schemes and keyboard navigation.
 
-### 10.6 Privacy & Safety
+### 11.6 Privacy & Safety
 
 * **GDPR Compliance**: User data can be exported or deleted on request.
 * **Access Logging**: All access to sensitive data is logged and monitored.
