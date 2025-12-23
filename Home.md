@@ -1,67 +1,89 @@
-# DermaTrack
-## Software Requirements Specification
+# DermaTrack Wiki
 
-**Project:** DermaTrack - Skin Health Tracking Application
+Welcome to the **DermaTrack** project documentation. This wiki contains comprehensive documentation for the skin health tracking application.
 
 ---
 
-### Table of Contents
+## Main Documentation
 
-## 1. [Introduction](./1-Introduction)
-- 1.1 [Purpose](./1-Introduction#purpose)
-- 1.2 [Scope](./1-Introduction#scope)  
-- 1.3 [Definitions, Acronyms and Abbreviations](./1-Introduction#definitions-acronyms-and-abbreviations)
-- 1.4 [References](./1-Introduction#references)
-- 1.5 [Overview](./1-Introduction#overview)
+### [Software Requirements Specification (SRS)](./SRS)
+Complete requirements documentation including:
+- Introduction and scope
+- Overall system description  
+- Detailed functional and non-functional requirements
+- Supporting information and references
 
-## 2. [Overall Description](./2-Overall-Description)
-- 2.1 [Product Perspective](./2-Overall-Description#product-perspective)
-- 2.2 [Product Functions](./2-Overall-Description#product-functions)
-- 2.3 [User Classes and Characteristics](./2-Overall-Description#user-classes-and-characteristics)
-- 2.4 [Design and Implementation Constraints](./2-Overall-Description#design-and-implementation-constraints)
-- 2.5 [Assumptions and Dependencies](./2-Overall-Description#assumptions-and-dependencies)
+### [Software Architecture Document (SAD)](./SAD)
+Architectural design and implementation documentation including:
+- Architectural views (Use-Case, Logical, Process, Deployment, Implementation)
+- Design decisions and rationale
+- Component structure and interactions
+- Quality attributes and constraints
 
+### [Architecture Significant Requirements (ASR)](./ASR-Architecture-Significant-Requirements)
+Quality attribute scenarios and architectural drivers:
+- Quality attribute scenarios (6-part form)
+- Utility tree with business value and technical risk
+- Architectural strategies and tactics
+- Key architectural decisions and patterns
 
-## 3. [Specific Requirements](./3-Specific-Requirements)
-- 3.1 [Functionality](./3-Specific-Requirements#functionality)
-- 3.2 [Usability](./3-Specific-Requirements#usability)
-- 3.3 [Reliability](./3-Specific-Requirements#reliability)
-- 3.4 [Performance](./3-Specific-Requirements#performance)
-- 3.5 [Supportability](./3-Specific-Requirements#supportability)
-- 3.6 [Design Constraints](./3-Specific-Requirements#design-constraints)
-- 3.7 [Online User Documentation](./3-Specific-Requirements#online-user-documentation-and-help-system-requirements)
-- 3.8 [Purchased Components](./3-Specific-Requirements#purchased-components)
-- 3.9 [Interfaces](./3-Specific-Requirements#interfaces)
-- 3.10 [Licensing Requirements](./3-Specific-Requirements#licensing-requirements)
-- 3.11 [Legal, Copyright and Other Notices](./3-Specific-Requirements#legal-copyright-and-other-notices)
-- 3.12 [Applicable Standards](./3-Specific-Requirements#applicable-standards)
-
-## 4. [Supporting Information](./4-Supporting-Information)
-- 4.1 [Table of Contents](./4-Supporting-Information#table-of-contents)
-- 4.2 [Index](./4-Supporting-Information#index)
-- 4.3 [Appendices](./4-Supporting-Information#appendices)
-- 4.4 [Related Documents and Resources](./4-Supporting-Information#related-documents-and-resources)
-
-## [Architecture Significant Requirements (ASR)](./ASR-Architecture-Significant-Requirements)
-- Quality Attribute Scenarios
-- Utility Tree
-- Architectural Decisions
-- Design Patterns
-
-## [Software Architecture Document (SAD)](./SAD)
-- Introduction
-- Architectural Representation
-- Architectural Goals and Constraints 
-- Use-Case View
-- Logical View
-- Process View
-- Deployment View
-- Size and Performance  
-- Quality  
 ---
 
-### Project Information
-- **Repository:** [DermaTrack GitHub](https://github.com/Bauli29/DermaTrack)
-- **Frontend Technology:** Next.js
-- **Backend Technology:** Spring Boot
-- **Database:** PostgreSQL
+## Detailed Functional Requirements
+
+### User Management
+- [FR-001: User Registration](./FR-001-User-Registration)
+- [FR-002: User Authentication](./FR-002-User-Authentication)
+- [FR-003: Profile Management](./FR-003-Profile-Management)
+- [FR-004: Logout](./FR-004-Logout)
+
+### Tracking & Monitoring
+- [FR-005: Dashboard](./FR-005-Dashboard)
+- [FR-006: Timeline Visualization](./FR-006-Timeline-Visualization)
+- [FR-007: Daily Tracking](./FR-007-Daily-Tracking)
+- [FR-008: Viewing Statistics](./FR-008-Viewing-Statistics)
+
+---
+
+## Use Case Realizations
+
+- [UCRS: Daily Tracking](./UCRS-Daily-Tracking)
+- [UCRS: Timeline](./UCRS-Timeline)
+- [UCRS: Statistics](./UCRS-Statistics)
+
+---
+
+## Appendices
+
+- [Appendix B: Use Case Diagrams](./Appendix-B-Use-Case-Diagrams)
+- [Appendix C: UI Mockups](./Appendix-C-UI-Mockups)
+- [Appendix D: Database Schema](./Appendix-D-Database-Schema)
+- [Appendix E: Architecture Diagrams](./Appendix-E-Architecture-Diagrams)
+
+---
+
+## Project Resources
+
+- **Repository:** [DermaTrack on GitHub](https://github.com/Bauli29/DermaTrack)
+- **Project Planning:** [YouTrack Board](https://dermatrack.youtrack.cloud)
+- **Technology Stack:**
+  - Frontend: Next.js 15 + React 19 + TypeScript
+  - Backend: Spring Boot 3.5 + Java 25
+  - Database: PostgreSQL (Production), H2 (Development)
+
+---
+
+## Project Status
+
+**Current Phase:** Development  
+**Last Updated:** December 23, 2025  
+**Team:** DermaTrack Development Team
+
+---
+
+## Quick Links
+
+- [Getting Started](https://github.com/Bauli29/DermaTrack#readme)
+- [Contributing Guidelines](https://github.com/Bauli29/DermaTrack/blob/main/CONTRIBUTING.md)
+- [Issue Tracker](https://dermatrack.youtrack.cloud)
+- [API Documentation](Verlinkung) *(Swagger UI - TBD)*
