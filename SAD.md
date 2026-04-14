@@ -538,7 +538,155 @@ pnpm format
 - Frontend: `BACKEND_API_URL`, `AUTH_USERNAME`, `AUTH_PASSWORD`
 
 ## 9\. Data View
-Entity-Relationship diagram & Database schema: tbd (to be determined).
+
+``` mermaid
+erDiagram
+
+    USER {
+        int id PK
+        string email
+        string name
+        datetime created_at
+    }
+
+    DAILY_ENTRY {
+        int id PK
+        int user_id FK
+        date entry_date
+        datetime created_at
+    }
+
+    %% =========================
+    %% FACTORS (Observed per day)
+    %% =========================
+
+    PSYCHIC_FACTOR {
+        int id PK
+        int daily_entry_id FK
+        int stress_level
+        int sleep_quality
+        int mental_load
+    }
+
+    HEALTH_FACTOR {
+        int id PK
+        int daily_entry_id FK
+        boolean infection
+        boolean allergen_contact
+    }
+
+    %% Contact factors normalized
+    CONTACT_EVENT {
+        int id PK
+        int daily_entry_id FK
+        int contact_type_id FK
+    }
+
+    CONTACT_TYPE {
+        int id PK
+        string name
+        string category
+    }
+
+    %% =========================
+    %% FOOD (extensible dictionary)
+    %% =========================
+
+    FOOD_ITEM {
+        int id PK
+        string name
+        boolean is_user_defined
+    }
+
+    DAILY_FOOD_CONSUMPTION {
+        int id PK
+        int daily_entry_id FK
+        int food_item_id FK
+    }
+
+    %% =========================
+    %% CARE PRODUCTS
+    %% =========================
+
+    PRODUCT_CATEGORY {
+        int id PK
+        string name
+        boolean used_for_statistics
+    }
+
+    PRODUCT {
+        int id PK
+        string name
+        int category_id FK
+        boolean is_user_defined
+    }
+
+    DAILY_PRODUCT_USAGE {
+        int id PK
+        int daily_entry_id FK
+        int product_id FK
+    }
+
+    %% =========================
+    %% SYMPTOMS (core outcome)
+    %% =========================
+
+    SYMPTOM_RECORD {
+        int id PK
+        int daily_entry_id FK
+
+        int itch_level
+        int scratch_frequency
+
+        int redness_level
+        int dryness_level
+
+        boolean oozing
+        boolean skin_cracks
+
+        string affected_areas
+        string spread_image_url
+
+        float weighted_symptom_score
+    }
+
+    SYMPTOM_WEIGHT_CONFIG {
+        int id PK
+        string symptom_key
+        float weight
+    }
+
+    %% =========================
+    %% TIME / CORRELATION MODEL
+    %% =========================
+
+   
+
+    %% =========================
+    %% RELATIONSHIPS
+    %% =========================
+
+    USER ||--o{ DAILY_ENTRY : creates
+
+    DAILY_ENTRY ||--|| PSYCHIC_FACTOR : has
+    DAILY_ENTRY ||--|| HEALTH_FACTOR : has
+    DAILY_ENTRY ||--|| SYMPTOM_RECORD : produces
+
+    DAILY_ENTRY ||--o{ CONTACT_EVENT : includes
+    CONTACT_TYPE ||--o{ CONTACT_EVENT : categorizes
+
+    DAILY_ENTRY ||--o{ DAILY_FOOD_CONSUMPTION : includes
+    FOOD_ITEM ||--o{ DAILY_FOOD_CONSUMPTION : referenced_by
+
+    DAILY_ENTRY ||--o{ DAILY_PRODUCT_USAGE : includes
+    PRODUCT ||--o{ DAILY_PRODUCT_USAGE : referenced_by
+    PRODUCT_CATEGORY ||--o{ PRODUCT : classifies
+
+    SYMPTOM_RECORD ||--o{ SYMPTOM_WEIGHT_CONFIG : uses
+
+
+
+```
 
 ## 10\. Size and Performance
 
