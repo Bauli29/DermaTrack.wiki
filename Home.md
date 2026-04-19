@@ -53,6 +53,12 @@ Quality attribute scenarios and architectural drivers:
 
 ---
 
+## Refactoring & Quality
+
+- [Clean Code Refactoring Summary](./Clean-Code-Refactor)
+
+---
+
 ## Appendices
 
 - [Appendix B: Use Case Diagrams](./Appendix-B-Use-Case-Diagrams)
