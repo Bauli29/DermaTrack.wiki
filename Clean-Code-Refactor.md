@@ -2,84 +2,26 @@
 
 ## Purpose of this Document
 
-This document is structured so that multiple team members can add their own refactoring contributions over time.
-
-Each section describes one refactoring area and can be extended independently.
+This document is structured so that multiple team members can add their own refactoring contributions over time. Each section describes one refactoring area and can be extended independently.
 
 ---
 
 ## 1. Backend Refactoring
 
-### 1.1 Context
+### 1.1 What Was Changed
 
-We refactored parts of the backend to improve maintainability, clarity, and consistency between technical layers.
+- **Profile setup simplified** — three profiles: `local-h2` (H2 + mock data), `local` (real database), `prod` (production). The old `dev` profile was removed.
+- **Configuration overlap reduced** — shared defaults in base config, environment-specific values in profile files.
+- **Production auth aligned with business logic** — authentication uses persisted database users instead of in-memory users, preventing mismatches. Bootstrap logic seeds an auth user at startup if needed.
+- **API contracts separated from persistence models** — dedicated request/response DTOs with mapper logic replace direct JPA entity usage at the API boundary.
+- **DTO validation added** — all request DTOs carry Jakarta Validation annotations (`@NotBlank`, `@Size`, `@Pattern`, `@Email`, `@Min`, `@Max`) enforced via `@Valid` at the controller interface level. Invalid input is rejected at the boundary with structured 400 responses.
+- **Auth responses use proper HTTP status codes and DTOs** — every endpoint returns a typed `ResponseEntity` (register → 201, login/refresh → 200, logout → 204) instead of informal strings.
+- **Custom auth exceptions and global exception handling** — `UsernameAlreadyExistsException`, `EmailAlreadyExistsException` (409), `InvalidCredentialsException`, `InvalidRefreshTokenException` (401) replace generic throws. A `GlobalExceptionHandler` (`@RestControllerAdvice`) maps all exceptions to a consistent `ErrorResponse` DTO.
+- **Security configuration streamlined** — simplified into a single filter chain bean with clearly grouped concerns: public endpoints, profile-aware H2 console access, JWT filter placement, security headers, and stateless session management.
+- **Packages moved to correct bounded context level** — `model`, `repository`, and `service` moved out of the `api` subfolder so only web-layer concerns (controllers, DTOs, mappers) remain inside `api/`.
+- **Auth test coverage expanded** — systematic happy/unhappy path testing across integration (11 tests), service (12 tests), JWT (12 tests), and filter (6 tests) layers.
 
-### 1.2 What Was Changed
-
-#### Profile setup was simplified
-
-We now use three profiles with clear responsibilities:
-
-- `local-h2`: local development with H2 and mock data
-- `local`: local development against a real database
-- `prod`: production runtime
-
-The old `dev` profile was removed because it overlapped with other profiles and did not provide enough additional value.
-
-#### Configuration overlap was reduced
-
-Before the refactoring, configuration was spread across multiple places and partially duplicated.
-
-Now:
-
-- shared defaults stay in the base configuration
-- environment-specific values stay in the corresponding profile file
-
-This makes the setup easier to understand and safer to change.
-
-#### Production authentication was aligned with business logic
-
-Before the change:
-
-- authentication in production used an in-memory user
-- diary write operations resolved users from the database
-
-This could lead to inconsistent behavior:
-
-- login succeeds
-- write operations fail because the authenticated username does not exist in the database
-
-What we changed:
-
-- production authentication now uses persisted database users
-- login and domain logic now use the same source of truth
-- bootstrap logic was added so an auth user can be created at startup from config values if needed
-
-#### API contracts were separated from persistence models
-
-Previously, controller endpoints accepted JPA entities directly as request bodies.
-
-Why this was risky:
-
-- API contract was tightly coupled to the database model
-- changes to persistence could accidentally affect the API
-- clients could write fields that should not be part of the public contract
-
-What we changed:
-
-- introduced dedicated request and response DTOs
-- added mapper logic between DTOs and entities
-- controllers now use DTOs at the API boundary
-- services and repositories still use entities internally
-
-### 1.3 Why We Did It
-
-- make environment behavior easier to understand and maintain
-- prevent production issues caused by mismatched auth and business logic
-- keep API contracts stable and easier to evolve
-- improve onboarding through clearer responsibilities and boundaries
-
-### 1.4 Clean Code Principles Applied
+### 1.2 Clean Code Principles Applied
 
 - Single Responsibility Principle
 - Information Hiding Principle
@@ -88,63 +30,20 @@ What we changed:
 - Integration Operation Segregation Principle
 - Root Cause Analysis
 
-### 1.5 Result
-
-This backend refactoring improved readability, maintainability, and runtime consistency without adding unnecessary complexity.
-
----
-
 ## 2. Frontend Refactoring
 
-### 2.1 Context
+### 2.1 What Was Changed
 
-We refactored several frontend areas to eliminate duplication, fix accessibility issues, and remove magic numbers. The work covered shared validation logic, shared styled components, atom component behavior, and layout constants.
+- **Shared validation module** — `validateEmail`, `validatePassword`, `validateConfirmPassword` extracted from duplicated template code into `validation/auth/index.ts`.
+- **Shared styled components** — `PageWrapper`, `Label`, `SignInPrompt` defined once in `components/templates/shared/styles.ts`. The unnecessary `Card` wrapper was removed.
+- **Button accessibility** — fixed WCAG AA contrast (text color to `#ffffff`), replaced `pointer-events: none` with `cursor: not-allowed` + `opacity: 0.6`, added `&:focus-visible` outline, narrowed `:hover` to exclude disabled state. Folder renamed `button` to `Button` (PascalCase convention).
+- **Slider accessibility** — added `aria-label` with fallback, keyboard support (arrow keys, Home, End) via `handleKeyDown`. All six slider instances received descriptive labels.
+- **Input label semantics** — `<p>` replaced with `<label htmlFor>` linked to `useId()`-generated id.
+- **File input accessibility** — native input visually hidden via CSS clip pattern, `&:focus-within` outline added, list key changed to composite of `file.name` + `file.size` + index.
+- **CSS variables for layout heights** — magic number `64` replaced with `--header-height` and `--navbar-height` custom properties in `global-style.ts`.
+- **App metadata** — added `<title>`, `<meta name="description">`, and viewport config to `layout.tsx`.
 
-### 2.2 What Was Changed
-
-#### Validation logic was extracted into a shared module
-
-`validateEmail`, `validatePassword`, and `validateConfirmPassword` were copy-pasted into both `LoginTemplate` and `RegistrationTemplate`. They are now exported from a single shared module at `validation/auth/index.ts` and imported by both templates.
-
-#### Shared styled components were extracted
-
-`PageWrapper`, `Label`, and `SignInPrompt` were duplicated across the login, registration, and test-template style files. They are now defined once in `components/templates/shared/styles.ts` and re-exported with aliases. The `Card` wrapper was removed from both templates — the form renders flat inside the page wrapper instead.
-
-#### Button accessibility was fixed
-
-All three variants (`primary`, `secondary`, `danger`) used `theme.colors.text` as the foreground color against colored backgrounds, failing the WCAG AA contrast ratio. Text color was changed to `#ffffff`. Disabled buttons previously used `pointer-events: none`, blocking tooltips and cursor styling; replaced with `cursor: not-allowed` and `opacity: 0.6`. A `&:focus-visible` outline was added — previously keyboard focus had no visible indicator. The `:hover` selector was narrowed to `&:hover:not(:disabled)` to prevent the brightness filter from applying to disabled buttons.
-
-The folder was also renamed from `button` to `Button` to match the PascalCase convention of the other atom folders. All five import sites were updated.
-
-#### Slider keyboard navigation and labeling were added
-
-The `Slider` component had ARIA value attributes but was missing `aria-label` and had no keyboard support. `aria-label` was added with a `'Slider'` fallback. A `handleKeyDown` handler was wired to the thumb supporting arrow keys, `Home`, and `End`. All six instances in the daily tracking template received descriptive `aria-label` props.
-
-#### Input labels were semantically associated with their fields
-
-The `Input` molecule rendered its label as a `<p>` element, so clicking it did not focus the input and screen readers could not announce it. The label now renders as a `<label>` with `htmlFor` pointing to the input's `useId()`-generated id. `htmlFor` was also added to `ITextProps` to satisfy TypeScript.
-
-#### File input was made accessible
-
-The raw `<input type='file'>` was replaced with a `FileInputLabel` wrapper that visually hides the native input via the CSS clip pattern, keeping it reachable by keyboard and screen readers. A `&:focus-within` outline activates when the hidden input is focused. The image preview list key was also changed from array index to a composite of `file.name`, `file.size`, and index to prevent incorrect DOM reuse on removal.
-
-#### Layout height constants were moved to CSS variables
-
-The value `64` for header and navbar height appeared as a magic number in three files with no visible link between them. Two CSS custom properties (`--header-height` and `--navbar-height`) are now declared once in a `:root` block in `global-style.ts`. The header and navbar style files reference these variables with a pixel fallback value.
-
-#### App metadata and viewport were declared
-
-The Next.js root layout had no `<title>`, no `<meta name="description">`, and no viewport meta tag. The `metadata` and `viewport` exports were added to `layout.tsx`. The viewport export sets `width=device-width`, `initialScale=1`, and `userScalable=false`, which is appropriate for this mobile-only application.
-
-### 2.3 Why We Did It
-
-- Duplicated validation logic and styled components were error-prone: a bug fix or style change in one copy did not automatically apply to the other.
-- The button accessibility issues (contrast, focus, disabled behavior) caused real usability problems for keyboard users and users with visual impairments.
-- The `<p>` label and missing keyboard support on the slider were semantic errors that broke standard HTML behavior expected by assistive technologies.
-- The magic number `64` was a maintenance trap: there was no indication that three files needed to change together.
-- Missing metadata and viewport tags are standard requirements for any web application.
-
-### 2.4 Clean Code Principles Applied
+### 2.2 Clean Code Principles Applied
 
 - **Don't Repeat Yourself**: validation functions and shared styled components were defined once instead of being duplicated across templates.
 - **Single Responsibility Principle**: the shared validation module and shared styles module each have one clear purpose.
@@ -156,27 +55,6 @@ The Next.js root layout had no `<title>`, no `<meta name="description">`, and no
 
 The frontend refactoring eliminated all duplicated validation and styling code across the template layer, made the `Button`, `Slider`, and `Input` components fully keyboard-accessible and screen-reader compatible, and replaced scattered magic numbers with a single source of truth. No functional behavior or visual output was changed outside of the targeted fixes.
 
----
+## 3. Overall Outcome
 
-## 3. Other Refactoring Contributions
-
-### 3.1 Context
-
-This section is reserved for additional team contributions.
-
-### 3.2 What Was Changed
-
-- [Add another dev’s refactoring summary here.]
-- [Add further contributions as needed.]
-
-### 3.3 Result
-
-- [Summarize the effect of the additional refactoring.]
-
----
-
-## 4. Overall Outcome
-
-The refactoring work improved code clarity, reduced unnecessary coupling, and made the project easier to maintain and extend.
-
-The document structure is intentionally modular so that additional refactoring contributions can be added without rewriting the existing summary.
+The refactoring work improved code clarity, reduced coupling, hardened the API contract, and made the project easier to maintain and extend.
