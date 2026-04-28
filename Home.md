@@ -57,6 +57,10 @@ Quality attribute scenarios and architectural drivers:
 
 - [Clean Code Refactoring Summary](./Clean-Code-Refactor)
 
+## Test Documentation
+
+- [Test Plan](./Test-Plan)
+
 ---
 
 ## Appendices
