@@ -248,133 +248,133 @@ Testing will be executed against controlled local and CI environments. Automated
 
 DermaTrack uses a Spring Boot backend with persistence logic tested through automated backend tests. The test database is H2 for automated tests. Data generation and representative backend mock data may use Datafaker. The purpose of this test type is to verify that diary, authentication, and user-related persistence behavior works without data corruption.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Ensure database access methods and persistence processes function correctly and without data corruption. For the current DermaTrack scope, this primarily covers diary entries, user/auth-related persistence, repository behavior, validation boundaries, and mapping between API DTOs, service objects, and persisted models.                                                                                                                                                                                                                                                                                                                                                         |
-| Technique:              | Execute automated backend repository, service, controller, and integration tests using controlled H2 test data. Seed valid and invalid test inputs, including diary entries with valid payloads, invalid payloads, missing records, and security-relevant access cases. Inspect returned entities, HTTP responses, validation errors, and repository state to verify that data is created, retrieved, updated, deleted, and rejected correctly.                                                                                                                                                                                                                                         |
-| Completion Criteria:    | All repository, service, mapper, and controller persistence tests pass locally and in GitHub Actions. Every implemented persistent entity used by critical flows has at least one create/read/update or read/delete verification where applicable. Invalid or incomplete persistence inputs are rejected without writing inconsistent data. Test data setup is isolated between tests, so test order does not affect results. No known high-priority data integrity defects remain open in YouTrack. Backend persistence-related code meets or exceeds the agreed target of 80% line/instruction coverage for critical changed areas and 75% branch coverage for validation-heavy code. |
-| Special Considerations: | H2 is sufficient for the current automated test scope because no PostgreSQL-specific behavior has been identified as critical to the verified test cases. If production database behavior later depends on PostgreSQL-specific SQL, migrations, constraints, or transaction behavior, Testcontainers or an equivalent production-like database test setup should be added.                                                                                                                                                                                                                                                                                                              |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Test Objective:         | - Ensure database access methods and persistence processes function correctly and without data corruption. - For the current DermaTrack scope, this primarily covers diary entries, user/auth-related persistence, repository behavior, validation boundaries, and mapping between API DTOs, service objects, and persisted models.                                                                                                                                                                                                                                                                                                                                                                             |
+| Technique:              | - Execute automated backend repository, service, controller, and integration tests using controlled H2 test data. - Seed valid and invalid test inputs, including diary entries with valid payloads, invalid payloads, missing records, and security-relevant access cases. - Inspect returned entities, HTTP responses, validation errors, and repository state. - Verify that data is created, retrieved, updated, deleted, and rejected correctly.                                                                                                                                                                                                                                                     |
+| Completion Criteria:    | - All repository, service, mapper, and controller persistence tests pass locally and in GitHub Actions. - Every implemented persistent entity used by critical flows has at least one create/read/update or read/delete verification where applicable. - Invalid or incomplete persistence inputs are rejected without writing inconsistent data. - Test data setup is isolated between tests, so test order does not affect results. - No known high-priority data integrity defects remain open in YouTrack. - Backend persistence-related code meets or exceeds the agreed target of 80% line/instruction coverage for critical changed areas and 75% branch coverage for validation-heavy code. |
+| Special Considerations: | - H2 is sufficient for the current automated test scope because no PostgreSQL-specific behavior has been identified as critical to the verified test cases. - If production database behavior later depends on PostgreSQL-specific SQL, migrations, constraints, or transaction behavior, Testcontainers or an equivalent production-like database test setup should be added.                                                                                                                                                                                                                                                                                                                                  |
 
 ### 3.1.2 Function Testing
 
 Function testing verifies that DermaTrack features behave according to the documented requirements and functional specifications. The most important current functional areas are diary tracking, validation, authentication-related flows, frontend API proxy behavior, and the frontend utility logic covered by Jest.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Test Objective:         | Ensure proper DermaTrack functionality, including navigation, data entry, validation, request processing, response handling, and retrieval for implemented project features.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Technique:              | Execute backend unit, service, repository, controller, and integration tests with JUnit, Mockito, AssertJ, Spring Boot Test, Spring Security Test, MockMvc, H2, JaCoCo, and Datafaker where appropriate. Execute frontend Jest tests for services, validation helpers, auth context utilities, middleware, API helper utilities, error handling, token utilities, diary services, daily-tracking utilities, and reusable UI utility logic. Use valid and invalid inputs to verify that expected results occur for valid data, appropriate errors occur for invalid data, and business rules are applied correctly. |
-| Completion Criteria:    | All automated backend and frontend function tests pass in GitHub Actions. Each implemented P0/P1 functional requirement has at least one happy-path test and at least one negative or validation-path test where the requirement can fail. Diary CRUD, auth utility behavior, frontend API helpers, validation helpers, and middleware behavior are covered by automated tests. New or changed critical functionality includes corresponding tests in the same change. No open YouTrack defect with severity/blocking impact remains for implemented P0 functionality.                                             |
-| Special Considerations: | DermaTrack is approximately 65% complete, so function testing focuses on implemented and testable functionality. Dashboard, timeline, statistics, and complete end-to-end authenticated flows should receive deeper automated functional testing as their implementation matures. Desired future coverage targets are at least 80% line coverage for critical backend business logic, at least 75% branch coverage for critical validation and security logic, and at least 80% line coverage for critical frontend service, validation, and API-proxy modules.                                                    |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Test Objective:         | - Ensure proper DermaTrack functionality, including navigation, data entry, validation, request processing, response handling, and retrieval for implemented project features.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Technique:              | - Execute backend unit, service, repository, controller, and integration tests with JUnit, Mockito, AssertJ, Spring Boot Test, Spring Security Test, MockMvc, H2, JaCoCo, and Datafaker where appropriate. - Execute frontend Jest tests for services, validation helpers, auth context utilities, middleware, API helper utilities, error handling, token utilities, diary services, daily-tracking utilities, and reusable UI utility logic. - Use valid and invalid inputs to verify that expected results occur for valid data, appropriate errors occur for invalid data, and business rules are applied correctly. |
+| Completion Criteria:    | - All automated backend and frontend function tests pass in GitHub Actions. - Each implemented P0/P1 functional requirement has at least one happy-path test and at least one negative or validation-path test where the requirement can fail. - Diary CRUD, auth utility behavior, frontend API helpers, validation helpers, and middleware behavior are covered by automated tests. - New or changed critical functionality includes corresponding tests in the same change. - No open YouTrack defect with severity/blocking impact remains for implemented P0 functionality.                                   |
+| Special Considerations: | - DermaTrack is approximately 65% complete, so function testing focuses on implemented and testable functionality. - Dashboard, timeline, statistics, and complete end-to-end authenticated flows should receive deeper automated functional testing as their implementation matures. - Desired future coverage targets are at least 80% line coverage for critical backend business logic, at least 75% branch coverage for critical validation and security logic, and at least 80% line coverage for critical frontend service, validation, and API-proxy modules.                                                    |
 
 ### 3.1.3 Business Cycle Testing
 
 Business cycle testing verifies that DermaTrack flows work across realistic sequences of user activity over time. For the current scope, this is centered on repeated diary-tracking activity and date-sensitive validation.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective          | Ensure that DermaTrack functions and supporting processes behave correctly across realistic user workflows and date-based usage cycles.                                                                                                                                                                                                                                                                                                                                       |
-| Technique:              | Simulate repeated diary usage by creating, validating, reading, updating, and deleting diary entries across multiple dates and input combinations. Include valid and invalid dates, future-date rejection where applicable, empty or incomplete data, validation boundaries, and repeated use of the daily-tracking flow. Extend existing function tests where possible and add future Playwright E2E tests for critical frontend flows when the E2E framework is introduced. |
-| Completion Criteria:    | Planned business-cycle scenarios for implemented features are executed successfully. Date-sensitive validations behave correctly. Repeated diary operations do not cause inconsistent state. Defects are tracked in YouTrack and resolved according to priority.                                                                                                                                                                                                              |
-| Special Considerations: | Full long-term business-cycle testing is limited until the dashboard, timeline, statistics, and fully integrated authentication flows are complete. Current business-cycle testing should therefore prioritize diary tracking and validation paths that already exist.                                                                                                                                                                                                        |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective          | - Ensure that DermaTrack functions and supporting processes behave correctly across realistic user workflows and date-based usage cycles.                                                                                                                                                                                                                                                                                                                                                   |
+| Technique:              | - Simulate repeated diary usage by creating, validating, reading, updating, and deleting diary entries across multiple dates and input combinations. - Include valid and invalid dates, future-date rejection where applicable, empty or incomplete data, validation boundaries, and repeated use of the daily-tracking flow. - Extend existing function tests where possible. - Add future Playwright E2E tests for critical frontend flows when the E2E framework is introduced. |
+| Completion Criteria:    | - Planned business-cycle scenarios for implemented features are executed successfully. - Date-sensitive validations behave correctly. - Repeated diary operations do not cause inconsistent state. - Defects are tracked in YouTrack and resolved according to priority.                                                                                                                                                                                                           |
+| Special Considerations: | - Full long-term business-cycle testing is limited until the dashboard, timeline, statistics, and fully integrated authentication flows are complete. - Current business-cycle testing should therefore prioritize diary tracking and validation paths that already exist.                                                                                                                                                                                                               |
 
 ### 3.1.4 User Interface Testing
 
 User interface testing verifies that users can interact with DermaTrack screens correctly and consistently. Current UI focus areas are daily tracking, login, registration, navigation, validation behavior, and responsive layout.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Test Objective:         | Verify that DermaTrack UI navigation, form entry, validation feedback, responsive behavior, and visual state changes support the required user flows. This includes daily tracking, login, registration, and navigation between implemented pages.                                                                                                                                                                                                                 |
-| Technique:              | Execute manual UI regression checks for implemented pages and automated Jest utility tests where UI logic has been extracted into testable functions. Verify validation messages, button enabled/disabled states, navigation between login and registration, daily-tracking save/error behavior, image validation behavior, and mobile layouts. Introduce Playwright as the planned E2E framework for critical frontend UI flows once the E2E test setup is added. |
-| Completion Criteria:    | Implemented UI flows can be completed successfully in supported browsers. Validation states and error states are visible and correct. Responsive behavior for login/register and daily tracking is verified. Future Playwright E2E tests pass for critical frontend flows once implemented.                                                                                                                                                                        |
-| Special Considerations: | Not every visual detail is currently covered by automated tests. Until Playwright E2E tests are implemented, critical UI flows require manual regression testing. Placeholder or incomplete pages should not receive strict UI automation beyond smoke checks until their behavior is finalized.                                                                                                                                                                   |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Test Objective:         | - Verify that DermaTrack UI navigation, form entry, validation feedback, responsive behavior, and visual state changes support the required user flows. - This includes daily tracking, login, registration, and navigation between implemented pages.                                                                                                                                                                                                                      |
+| Technique:              | - Execute manual UI regression checks for implemented pages and automated Jest utility tests where UI logic has been extracted into testable functions. - Verify validation messages, button enabled/disabled states, navigation between login and registration, daily-tracking save/error behavior, image validation behavior, and mobile layouts. - Introduce Playwright as the planned E2E framework for critical frontend UI flows once the E2E test setup is added. |
+| Completion Criteria:    | - Implemented UI flows can be completed successfully in supported browsers. - Validation states and error states are visible and correct. - Responsive behavior for login/register and daily tracking is verified. - Future Playwright E2E tests pass for critical frontend flows once implemented.                                                                                                                                                                   |
+| Special Considerations: | - Not every visual detail is currently covered by automated tests. - Until Playwright E2E tests are implemented, critical UI flows require manual regression testing. - Placeholder or incomplete pages should not receive strict UI automation beyond smoke checks until their behavior is finalized.                                                                                                                                                                   |
 
 ### 3.1.5 Performance Profiling
 
 Performance profiling measures response times, transaction rates, and other time-sensitive behavior. For DermaTrack’s current project state, this test type is not part of the active execution scope.
 
-|                         |                                                                                                                                                                                                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Performance profiling will not be implemented or executed for the current test cycle. The current objective is to maintain functional correctness and regression confidence for implemented features rather than formally measure response-time behavior under defined workloads. |
-| Technique:              | No formal performance profiling scripts or performance benchmark suites are currently executed. Basic build and test execution in GitHub Actions provides only indirect feedback that the project can compile and test successfully.                                              |
-| Completion Criteria:    | This test type is considered complete for the current plan when it is explicitly documented as out of scope. It should be revisited if DermaTrack receives production performance requirements, defined response-time targets, or realistic expected usage volumes.               |
-| Special Considerations: | Future performance profiling could focus on backend API response times for diary and authentication endpoints, frontend page responsiveness, and database behavior under representative data volumes.                                                                             |
+|                         | Description                                                                                                                                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Performance profiling will not be implemented or executed for the current test cycle. - The current objective is to maintain functional correctness and regression confidence for implemented features rather than formally measure response-time behavior under defined workloads. |
+| Technique:              | - No formal performance profiling scripts or performance benchmark suites are currently executed. - Basic build and test execution in GitHub Actions provides only indirect feedback that the project can compile and test successfully.                                              |
+| Completion Criteria:    | - This test type is considered complete for the current plan when it is explicitly documented as out of scope. - It should be revisited if DermaTrack receives production performance requirements, defined response-time targets, or realistic expected usage volumes.               |
+| Special Considerations: | - Future performance profiling could focus on backend API response times for diary and authentication endpoints, frontend page responsiveness, and database behavior under representative data volumes.                                                                                  |
 
 ### 3.1.6 Load Testing
 
 Load testing verifies behavior under varying workload levels. For the current DermaTrack scope, this test type is not part of active execution.
 
-|                         |                                                                                                                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Load testing will not be implemented or executed for the current test cycle. The current test priority is correctness of implemented backend and frontend behavior rather than workload simulation.                        |
-| Technique:              | No automated load testing tool or load test scenario is currently configured. Existing automated tests run functional and integration scenarios, but they do not simulate multiple concurrent users or sustained workload. |
-| Completion Criteria:    | This test type is considered complete for the current plan when it is documented as out of scope and no blocking load-testing requirement exists.                                                                          |
-| Special Considerations: | If DermaTrack later defines expected concurrent users, traffic levels, or API throughput targets, load testing should be added with a dedicated tool and isolated test environment.                                        |
+|                         | Description                                                                                                                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Load testing will not be implemented or executed for the current test cycle. - The current test priority is correctness of implemented backend and frontend behavior rather than workload simulation.                        |
+| Technique:              | - No automated load testing tool or load test scenario is currently configured. - Existing automated tests run functional and integration scenarios, but they do not simulate multiple concurrent users or sustained workload. |
+| Completion Criteria:    | - This test type is considered complete for the current plan when it is documented as out of scope and no blocking load-testing requirement exists.                                                                               |
+| Special Considerations: | - If DermaTrack later defines expected concurrent users, traffic levels, or API throughput targets, load testing should be added with a dedicated tool and isolated test environment.                                             |
 
 ### 3.1.7 Stress Testing
 
 Stress testing verifies behavior at or beyond system limits. For the current DermaTrack scope, this test type is not part of active execution.
 
-|                         |                                                                                                                                                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Stress testing will not be implemented or executed for the current test cycle. The project does not currently define system limit requirements or failure-threshold requirements.                              |
-| Technique:              | No stress test execution is planned. Existing automated tests verify correctness under normal controlled test conditions only.                                                                                 |
-| Completion Criteria:    | This test type is considered complete for the current plan when it is documented as out of scope. It should be revisited if system limits, concurrent usage limits, or resilience requirements are introduced. |
-| Special Considerations: | Future stress testing could target backend API limits, database growth, authentication/token handling under repeated requests, and frontend behavior under degraded backend responses.                         |
+|                         | Description                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Stress testing will not be implemented or executed for the current test cycle. - The project does not currently define system limit requirements or failure-threshold requirements.                              |
+| Technique:              | - No stress test execution is planned. - Existing automated tests verify correctness under normal controlled test conditions only.                                                                                 |
+| Completion Criteria:    | - This test type is considered complete for the current plan when it is documented as out of scope. - It should be revisited if system limits, concurrent usage limits, or resilience requirements are introduced. |
+| Special Considerations: | - Future stress testing could target backend API limits, database growth, authentication/token handling under repeated requests, and frontend behavior under degraded backend responses.                              |
 
 ### 3.1.8 Volume Testing
 
 Volume testing verifies behavior with large data volumes. For the current DermaTrack scope, this test type is not part of active execution.
 
-|                         |                                                                                                                                                                                                                                                                        |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Volume testing will not be implemented or executed for the current test cycle. Current testing uses controlled test data and does not validate maximum database size or high-volume historical diary data.                                                             |
-| Technique:              | No dedicated high-volume dataset or volume test suite is currently configured. Backend tests may use generated or representative data, but not at production-scale volume.                                                                                             |
-| Completion Criteria:    | This test type is considered complete for the current plan when it is documented as out of scope. It should be revisited if DermaTrack introduces requirements for long-term diary history, statistics over large datasets, or timeline performance over many entries. |
-| Special Considerations: | Future volume testing should include large numbers of diary entries per user, statistics queries over longer periods, and timeline rendering with realistic historical data.                                                                                           |
+|                         | Description                                                                                                                                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Volume testing will not be implemented or executed for the current test cycle. - Current testing uses controlled test data and does not validate maximum database size or high-volume historical diary data.                                                             |
+| Technique:              | - No dedicated high-volume dataset or volume test suite is currently configured. - Backend tests may use generated or representative data, but not at production-scale volume.                                                                                             |
+| Completion Criteria:    | - This test type is considered complete for the current plan when it is documented as out of scope. - It should be revisited if DermaTrack introduces requirements for long-term diary history, statistics over large datasets, or timeline performance over many entries. |
+| Special Considerations: | - Future volume testing should include large numbers of diary entries per user, statistics queries over longer periods, and timeline rendering with realistic historical data.                                                                                                |
 
 ### 3.1.9 Security and Access Control Testing
 
 Security and access control testing verifies that users can access only the functions and data they are allowed to access. This is a critical DermaTrack area because the application handles personal skin-tracking data.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Verify that DermaTrack authentication, authorization, route protection, token handling, and backend security behavior prevent unauthorized access and correctly handle invalid or missing credentials.                                                                                                                                                                                                                    |
-| Technique:              | Execute backend security and integration tests using Spring Security Test, MockMvc, and controlled test users or tokens where applicable. Execute frontend tests for middleware, auth context utilities, token utilities, backend error mapping, and auth-route guard behavior. Include negative paths such as missing authentication, invalid tokens, invalid payloads, forbidden access, and backend error propagation. |
-| Completion Criteria:    | Security-relevant tests pass locally and in GitHub Actions. Negative access paths are covered for implemented functionality. Auth and route-guard behavior produces expected redirects, rejections, or error responses. Security defects are tracked in YouTrack and resolved according to priority.                                                                                                                      |
-| Special Considerations: | Ownership and user-scoping tests should be expanded as soon as fully integrated multi-user data access is implemented. Security testing should not rely only on happy paths. Every security-sensitive change should include at least one negative access test.                                                                                                                                                            |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Verify that DermaTrack authentication, authorization, route protection, token handling, and backend security behavior prevent unauthorized access and correctly handle invalid or missing credentials.                                                                                                                                                                                                                              |
+| Technique:              | - Execute backend security and integration tests using Spring Security Test, MockMvc, and controlled test users or tokens where applicable. - Execute frontend tests for middleware, auth context utilities, token utilities, backend error mapping, and auth-route guard behavior. - Include negative paths such as missing authentication, invalid tokens, invalid payloads, forbidden access, and backend error propagation. |
+| Completion Criteria:    | - Security-relevant tests pass locally and in GitHub Actions. - Negative access paths are covered for implemented functionality. - Auth and route-guard behavior produces expected redirects, rejections, or error responses. - Security defects are tracked in YouTrack and resolved according to priority.                                                                                                                 |
+| Special Considerations: | - Ownership and user-scoping tests should be expanded as soon as fully integrated multi-user data access is implemented. - Security testing should not rely only on happy paths. - Every security-sensitive change should include at least one negative access test.                                                                                                                                                            |
 
 ### 3.1.10 Failover and Recovery Testing
 
 Failover and recovery testing verifies recovery from outages, interruptions, corrupted data, or infrastructure failures. For the current DermaTrack scope, this test type is not part of active execution.
 
-|                         |                                                                                                                                                                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Failover and recovery testing will not be implemented or executed for the current test cycle. The current project scope does not include formal recovery-time, recovery-point, backup, restore, or failover requirements.                                                             |
-| Technique:              | No formal failover or recovery test procedures are currently executed. Existing automated tests verify that application logic handles expected error conditions, but they do not simulate infrastructure loss, server shutdowns, network partitions, or corrupted persistent storage. |
-| Completion Criteria:    | This test type is considered complete for the current plan when it is documented as out of scope. It should be revisited if production operations define backup, restore, or availability requirements.                                                                               |
-| Special Considerations: | Future recovery testing could include backend restart behavior, database backup/restore validation, graceful handling of unavailable backend services, and frontend behavior when API requests fail.                                                                                  |
+|                         | Description                                                                                                                                                                                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Failover and recovery testing will not be implemented or executed for the current test cycle. - The current project scope does not include formal recovery-time, recovery-point, backup, restore, or failover requirements.                                                             |
+| Technique:              | - No formal failover or recovery test procedures are currently executed. - Existing automated tests verify that application logic handles expected error conditions, but they do not simulate infrastructure loss, server shutdowns, network partitions, or corrupted persistent storage. |
+| Completion Criteria:    | - This test type is considered complete for the current plan when it is documented as out of scope. - It should be revisited if production operations define backup, restore, or availability requirements.                                                                               |
+| Special Considerations: | - Future recovery testing could include backend restart behavior, database backup/restore validation, graceful handling of unavailable backend services, and frontend behavior when API requests fail.                                                                                       |
 
 ### 3.1.11 Configuration Testing
 
 Configuration testing verifies operation across required hardware and software configurations. For DermaTrack, the relevant configurations are backend Docker/GitHub Actions, local Node/pnpm frontend development, GitHub Actions test execution, and supported browser environments.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Verify that DermaTrack functions properly in the required development, test, CI, and production-relevant software configurations.                                                                                                                                                                                                                                                                                                  |
-| Technique:              | Run backend tests in GitHub Actions and against the configured Maven/Spring Boot environment. The production backend runs in Docker using `maven:3.9.14-eclipse-temurin-25`. Run frontend checks with Node `>=20.9.0` and pnpm `>=8.0.0`. Execute frontend build, lint, format, type-check, and Jest coverage in GitHub Actions. Verify browser behavior manually for implemented UI flows and later through Playwright E2E tests. |
-| Completion Criteria:    | Backend and frontend quality gates pass in GitHub Actions. The project builds successfully. Automated tests pass in the configured environments. Required local commands are documented and reproducible.                                                                                                                                                                                                                          |
-| Special Considerations: | Browser matrix coverage should be expanded when Playwright is introduced. Until then, manual UI checks should focus on the browsers used by the team and expected users. Configuration testing should include both local developer workflows and CI workflows.                                                                                                                                                                     |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Verify that DermaTrack functions properly in the required development, test, CI, and production-relevant software configurations.                                                                                                                                                                                                                                                                                                                      |
+| Technique:              | - Run backend tests in GitHub Actions and against the configured Maven/Spring Boot environment. - The production backend runs in Docker using `maven:3.9.14-eclipse-temurin-25`. - Run frontend checks with Node `>=20.9.0` and pnpm `>=8.0.0`. - Execute frontend build, lint, format, type-check, and Jest coverage in GitHub Actions. - Verify browser behavior manually for implemented UI flows and later through Playwright E2E tests. |
+| Completion Criteria:    | - Backend and frontend quality gates pass in GitHub Actions. - The project builds successfully. - Automated tests pass in the configured environments. - Required local commands are documented and reproducible.                                                                                                                                                                                                                               |
+| Special Considerations: | - Browser matrix coverage should be expanded when Playwright is introduced. - Until then, manual UI checks should focus on the browsers used by the team and expected users. - Configuration testing should include both local developer workflows and CI workflows.                                                                                                                                                                               |
 
 ### 3.1.12 Installation Testing
 
 Installation testing verifies that the application can be installed or started in the required environment. For DermaTrack, this primarily means reproducible setup, dependency installation, Docker backend environment, and successful local/CI execution.
 
-|                         |                                                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Test Objective:         | Verify that DermaTrack can be installed, built, and started in the required development, CI, and production-relevant configurations.                                                                                                                                                                                                                                                                      |
-| Technique:              | Install frontend dependencies with pnpm using Node `>=20.9.0` and pnpm `>=8.0.0`. Run frontend build, lint, format, type-check, and Jest coverage commands. Run backend Maven tests and package/build commands. Verify that GitHub Actions can execute the project quality gates. Verify that the backend Docker environment using `maven:3.9.14-eclipse-temurin-25` remains compatible with the project. |
-| Completion Criteria:    | Project dependencies install successfully. Backend and frontend builds complete successfully. Automated tests pass. Coverage reports can be generated for both backend and frontend. GitHub Actions quality gates pass.                                                                                                                                                                                   |
-| Special Considerations: | DermaTrack does not currently define a separate end-user installer. Installation testing therefore focuses on developer setup, CI reproducibility, Docker backend compatibility, and build/test execution rather than desktop/mobile installer behavior.                                                                                                                                                  |
+|                         | Description                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Test Objective:         | - Verify that DermaTrack can be installed, built, and started in the required development, CI, and production-relevant configurations.                                                                                                                                                                                                                                                                                          |
+| Technique:              | - Install frontend dependencies with pnpm using Node `>=20.9.0` and pnpm `>=8.0.0`. - Run frontend build, lint, format, type-check, and Jest coverage commands. - Run backend Maven tests and package/build commands. - Verify that GitHub Actions can execute the project quality gates. - Verify that the backend Docker environment using `maven:3.9.14-eclipse-temurin-25` remains compatible with the project. |
+| Completion Criteria:    | - Project dependencies install successfully. - Backend and frontend builds complete successfully. - Automated tests pass. - Coverage reports can be generated for both backend and frontend. - GitHub Actions quality gates pass.                                                                                                                                                                                   |
+| Special Considerations: | - DermaTrack does not currently define a separate end-user installer. - Installation testing therefore focuses on developer setup, CI reproducibility, Docker backend compatibility, and build/test execution rather than desktop/mobile installer behavior.                                                                                                                                                                 |
 
 ## 3.2 Tools
 
@@ -390,257 +390,6 @@ The following tools will be employed for this project:
 | Project Management                | YouTrack Scrum and Kanban boards; GitHub repository and GitHub Wiki                                                            | JetBrains / GitHub                 | Current team instances                 |
 | DBMS tools                        | H2 for automated backend testing; Spring Boot test database configuration; Datafaker for representative backend mock/test data | Open source                        | Managed by Maven dependencies          |
 
-DermaTrack uses a risk-based test strategy. The most important product risks are authentication, daily tracking, diary persistence, validation, error handling, and security. These areas must receive the strongest automated and manual coverage.
-
-The current strategy uses backend automated tests, frontend Jest tests, CI quality gates, coverage reports, manual regression testing, and future Playwright E2E tests.
-
-## 3.1 Testing Types
-
-### 3.1.1 Data and Database Integrity Testing
-
-**Objective:** Verify that persisted data is stored, retrieved, updated, and deleted correctly, and that invalid data is rejected.
-
-**Scope:**
-
-- diary entry persistence;
-- user/auth-related persistence where applicable;
-- repository behavior;
-- database schema alignment with the documented model;
-- generated test data using Datafaker where applicable.
-
-**Technique:**
-
-- backend repository tests using Spring Boot test support;
-- H2 database during automated tests;
-- controlled test fixtures and generated data;
-- verification of expected entity state after create, update, delete, and query operations.
-
-**Completion Criteria:**
-
-- repository tests pass in GitHub Actions;
-- persistence behavior for critical diary/auth entities is covered;
-- invalid data and missing data paths are verified where applicable.
-
-### 3.1.2 Function Testing
-
-**Objective:** Verify that DermaTrack functions behave according to documented requirements.
-
-**Scope:**
-
-- user registration;
-- user authentication;
-- logout;
-- daily tracking;
-- diary CRUD;
-- profile management;
-- dashboard;
-- timeline visualization;
-- statistics viewing.
-
-**Technique:**
-
-- backend unit tests for services and domain logic;
-- backend controller and integration tests with Spring Boot and MockMvc;
-- frontend Jest tests for services, validation, middleware, and utilities;
-- manual regression checks for currently under-automated UI flows;
-- future Playwright E2E tests for critical frontend flows.
-
-**Completion Criteria:**
-
-- all automated tests pass;
-- P0 flows have happy-path and negative-path coverage;
-- critical UI flows are either covered by Jest/Playwright or included in the manual regression checklist.
-
-### 3.1.3 Business Cycle Testing
-
-**Objective:** Verify that user-facing workflows work across multiple steps and components.
-
-**Primary Business Cycles:**
-
-1. User registers or logs in.
-2. User reaches the application area protected by authentication.
-3. User creates a daily tracking entry.
-4. User views saved tracking information through dashboard, timeline, or statistics pages.
-5. User logs out and can no longer access protected areas.
-
-**Current Approach:**
-
-- manual regression for full multi-step flows;
-- backend and frontend unit tests for the individual parts of the flows;
-- future Playwright tests for complete UI-level business cycles.
-
-**Completion Criteria:**
-
-- each critical business cycle has a documented manual test path;
-- once Playwright is introduced, each P0 business cycle has at least one automated E2E test.
-
-### 3.1.4 User Interface Testing
-
-**Objective:** Verify that UI behavior, validation, navigation, and user feedback work correctly.
-
-**Scope:**
-
-- registration UI;
-- login UI;
-- logout behavior;
-- daily-tracking UI;
-- dashboard UI;
-- timeline UI;
-- statistics UI;
-- form validation;
-- mobile and responsive behavior for critical pages.
-
-**Current Approach:**
-
-- Jest tests for UI-adjacent utilities;
-- manual regression testing for rendered UI behavior;
-- future Playwright tests for critical frontend UI flows.
-
-**Playwright E2E Target Areas:**
-
-- registration page validation;
-- login page validation and error display;
-- authenticated navigation;
-- daily tracking entry creation;
-- dashboard route access;
-- logout and protected-route redirect behavior;
-- mobile viewport checks for login, registration, and daily tracking.
-
-**Completion Criteria:**
-
-- critical UI flows pass manual regression;
-- future Playwright tests are added for P0 UI flows;
-- accessibility and responsive behavior are considered during manual and automated UI checks.
-
-### 3.1.5 Performance Profiling
-
-**Status:** Out of scope for the current test cycle.
-
-Performance profiling is not currently a primary test activity. Basic performance observations may be made during manual testing, but no formal profiling benchmark, threshold, or report is required for this version of the test plan.
-
-### 3.1.6 Load Testing
-
-**Status:** Out of scope for the current test cycle.
-
-No formal load testing is planned for this version. The current focus is correctness, validation, security, and regression coverage.
-
-### 3.1.7 Stress Testing
-
-**Status:** Out of scope for the current test cycle.
-
-No formal stress testing is planned for this version. Stress testing may be reconsidered if DermaTrack receives production-scale usage requirements.
-
-### 3.1.8 Volume Testing
-
-**Status:** Out of scope for the current test cycle.
-
-No formal volume testing is planned for this version. Basic data-size edge cases may be tested manually or with unit tests, but production-scale dataset testing is not required in the current test cycle.
-
-### 3.1.9 Security and Access Control Testing
-
-**Objective:** Verify that protected resources cannot be accessed without valid authorization and that authentication-related behavior is handled safely.
-
-**Scope:**
-
-- backend security configuration;
-- JWT behavior;
-- authentication services;
-- frontend authentication state utilities;
-- route guard behavior;
-- middleware behavior;
-- logout behavior;
-- negative access-control paths;
-- future ownership checks for user-specific diary/profile data.
-
-**Technique:**
-
-- backend security integration tests;
-- backend authentication service tests;
-- frontend middleware tests;
-- frontend authentication utility tests;
-- future Playwright tests for protected UI routes.
-
-**Completion Criteria:**
-
-- unauthorized requests are rejected;
-- authenticated flows are accepted;
-- logout clears access state;
-- any security or ownership change includes negative tests.
-
-### 3.1.10 Failover and Recovery Testing
-
-**Status:** Out of scope for the current test cycle.
-
-No formal failover or recovery testing is planned for this version. The system should still handle normal API errors and validation errors gracefully.
-
-### 3.1.11 Configuration Testing
-
-**Objective:** Verify that the application runs and tests successfully in supported local, CI, and production-like configurations.
-
-**Scope:**
-
-- frontend runtime requirements;
-- backend runtime requirements;
-- Docker production backend image;
-- GitHub Actions CI;
-- local development commands;
-- H2 test database configuration;
-- frontend Next.js build and type checking.
-
-**Technique:**
-
-- GitHub Actions checks;
-- local command execution;
-- frontend build/lint/format/type-check;
-- backend Maven tests and packaging.
-
-**Completion Criteria:**
-
-- CI passes for relevant pull requests and protected branches;
-- backend tests execute successfully in GitHub Actions;
-- frontend tests, linting, formatting, type checking, and build checks pass in GitHub Actions.
-
-### 3.1.12 Installation Testing
-
-**Objective:** Verify that project setup and execution steps are sufficiently reliable for development and CI usage.
-
-**Scope:**
-
-- dependency installation with pnpm;
-- backend build/test execution with Maven;
-- frontend build/test execution with pnpm and Node;
-- Docker backend runtime compatibility.
-
-**Current Approach:**
-
-- installation is indirectly verified through GitHub Actions and local development commands;
-- no separate installation certification is required for this version.
-
-## 3.2 Tools
-
-| Tool                                           | Purpose                                                        |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| GitHub Wiki                                    | Formal documentation location, including this test plan.       |
-| YouTrack project `DermaTrack`                  | Defect tracking, Scrum board, Kanban board, and task workflow. |
-| GitHub Actions                                 | CI environment for automated tests and quality gates.          |
-| Maven                                          | Backend build and test execution.                              |
-| Docker image `maven:3.9.14-eclipse-temurin-25` | Backend production container/runtime base.                     |
-| Spring Boot                                    | Backend application framework.                                 |
-| H2                                             | Backend test database.                                         |
-| Datafaker                                      | Backend test/mock data generation.                             |
-| JUnit 5                                        | Backend unit and integration testing.                          |
-| MockMvc                                        | Backend controller/API testing.                                |
-| JaCoCo                                         | Backend coverage reporting.                                    |
-| Node.js `>=20.9.0`                             | Frontend runtime requirement.                                  |
-| pnpm `>=8.0.0`                                 | Frontend package manager.                                      |
-| Next.js                                        | Frontend framework.                                            |
-| Jest                                           | Frontend automated unit test and coverage framework.           |
-| TypeScript                                     | Frontend static typing.                                        |
-| ESLint                                         | Frontend linting.                                              |
-| Prettier                                       | Frontend formatting.                                           |
-| Playwright                                     | Planned E2E framework for critical frontend UI flows.          |
-
----
 
 # 4. Resources
 
