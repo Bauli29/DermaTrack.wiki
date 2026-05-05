@@ -438,9 +438,9 @@ Milestone dates are intentionally left blank so the project team can enter the o
 | Diary / daily-tracking backend implementation        |                       | Diary model, service, controller, repository, validation, error handling.                 | Diary CRUD and relevant negative paths are tested.                                  |
 | Frontend Next.js baseline                            |                       | Frontend structure, build, lint, formatting, type checking.                               | Frontend CI checks pass.                                                            |
 | Frontend validation and auth utility test baseline   |                       | Auth validation, state utilities, token utilities, backend error utilities, middleware.   | Frontend Jest tests pass.                                                           |
-| Current coverage baseline                            |                       | Backend JaCoCo and frontend Jest coverage reports.                                        | Current coverage values are recorded in this test plan.                             |
+| Current coverage baseline                            | 06.05.2026                      | Backend JaCoCo and frontend Jest coverage reports.                                        | Current coverage values are recorded in this test plan.                             |
 | Manual regression baseline                           |                       | Critical flows manually checked using Appendix B.                                         | Critical manual checks are documented before release or submission.                 |
-| Playwright E2E introduction                          |                       | Critical frontend UI flows including auth, daily tracking, navigation, and logout.        | P0 UI flows have Playwright tests in CI.                                            |
+| Playwright E2E introduction                          | 06.05.2026                 | Critical frontend UI flows including auth, daily tracking, navigation, and logout.        | P0 UI flows have Playwright tests in CI.                                            |
 | Dashboard, timeline, and statistics test expansion   |                       | Feature-specific tests for dashboard, timeline, and statistics as implementation matures. | P1/P2 feature tests are added and pass.                                             |
 | Release readiness test cycle                         |                       | Full automated test suite, coverage review, manual regression, defect review.             | CI passes, critical defects are resolved, and manual checklist has no open blocker. |
 
@@ -492,11 +492,11 @@ The required test-output deliverables for this plan are the backend and frontend
 
 ### Target Coverage Thresholds
 
-The following thresholds should be used as desired targets for future work. They are not a replacement for meaningful test cases, negative-path testing, or security testing.
+The following thresholds should be used as desired targets for future work. They are not a replacement for meaningful test cases, negative-path testing, or security testing. **As of the current cycle, 80% backend test coverage has been set as a team goal to maintain code quality and reduce regression risk.**
 
 | Area                                     |                                                 Desired Target |
 | ---------------------------------------- | -------------------------------------------------------------: |
-| Backend instruction coverage             |                                                         >= 85% |
+| Backend instruction coverage             |                                                         >= 80% |
 | Backend branch coverage                  |                                                         >= 75% |
 | Frontend statement coverage              |                                                         >= 80% |
 | Frontend branch coverage                 |                                                         >= 70% |
@@ -522,6 +522,7 @@ pnpm -C frontend run format:check
 pnpm -C frontend build
 pnpm -C frontend exec tsc --noEmit
 pnpm -C frontend test
+pnpm -C frontend run test:e2e
 ```
 
 Backend commands:
@@ -536,6 +537,11 @@ Backend coverage report path:
 ```text
 backend/target/site/jacoco/index.html
 ```
+
+### Code Quality Gates and Pre-Commit Validation
+
+A pre-commit script has been implemented to enforce the backend test coverage goal. **If backend test coverage falls below 80%, the pre-commit script will display a warning to alert developers and encourage them to add or improve test coverage before committing changes.** This helps maintain consistent code quality and prevents regressions from being introduced into the codebase.
+The first Playwright Tests are also included in the pre-commit script. 
 
 ## 6.3 Defect Reports
 
