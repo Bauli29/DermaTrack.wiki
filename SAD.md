@@ -541,151 +541,102 @@ pnpm format
 
 ``` mermaid
 erDiagram
-
-    USER {
-        int id PK
-        string email
-        string name
-        datetime created_at
+    APP_USER {
+        uuid id PK
+        varchar email
+        varchar username
+        varchar password
+        timestamp created_at
+        timestamp updated_at
     }
 
-    DAILY_ENTRY {
-        int id PK
-        int user_id FK
+    DIARY_ENTRY {
+        uuid id PK
+        uuid user_id FK
+        timestamp created_at
         date entry_date
-        datetime created_at
+
+        integer stress_level
+        integer sleep
+        integer mental_strain
+
+        boolean contact_shower
+        text contact_shower_notes
+        boolean contact_clothing
+        text contact_clothing_notes
+        boolean contact_animal
+        text contact_animal_notes
+
+        boolean nutrition_nuts
+        text nutrition_nuts_notes
+        boolean nutrition_fruits
+        text nutrition_fruits_notes
+        boolean nutrition_shellfish
+        text nutrition_shellfish_notes
+        boolean nutrition_dairy
+        text nutrition_dairy_notes
+        boolean nutrition_gluten
+        text nutrition_gluten_notes
+
+        boolean care_skin_care
+        text care_skin_care_notes
+        boolean care_hair_products
+        text care_hair_products_notes
+        boolean care_soapShampoo
+        text care_soapShampoo_notes
+        boolean care_cosmetics
+        text care_cosmetics_notes
+
+        boolean health_other_allergies
+        text health_other_allergies_notes
+        boolean health_infections
+        text health_infections_notes
+
+        integer symptom_itchiness
+        boolean symptom_scratch
+        integer symptom_inflammation
+        integer symptom_dryness
+        boolean symptom_weeping_skin
+        boolean symptom_skin_cracks
+
+        text notes
     }
 
-    %% =========================
-    %% FACTORS (Observed per day)
-    %% =========================
-
-    PSYCHIC_FACTOR {
-        int id PK
-        int daily_entry_id FK
-        int stress_level
-        int sleep_quality
-        int mental_load
+    DIARY_ENTRY_CUSTOM_CONTACT {
+        uuid diary_entry_id FK
+        text factor
     }
 
-    HEALTH_FACTOR {
-        int id PK
-        int daily_entry_id FK
-        boolean infection
-        boolean allergen_contact
+    DIARY_ENTRY_CUSTOM_NUTRITION {
+        uuid diary_entry_id FK
+        text factor
     }
 
-    %% Contact factors normalized
-    CONTACT_EVENT {
-        int id PK
-        int daily_entry_id FK
-        int contact_type_id FK
+    DIARY_ENTRY_CUSTOM_CARE {
+        uuid diary_entry_id FK
+        text product
     }
 
-    CONTACT_TYPE {
-        int id PK
-        string name
-        string category
+    DIARY_ENTRY_SPREAD_PHOTO {
+        uuid diary_entry_id FK
+        text photo_url
     }
 
-    %% =========================
-    %% FOOD (extensible dictionary)
-    %% =========================
-
-    FOOD_ITEM {
-        int id PK
-        string name
-        boolean is_user_defined
+    REFRESH_TOKEN {
+        uuid id PK
+        uuid user_id FK
+        text token
+        timestamp expires_at
+        timestamp created_at
+        boolean revoked
     }
 
-    DAILY_FOOD_CONSUMPTION {
-        int id PK
-        int daily_entry_id FK
-        int food_item_id FK
-    }
-
-    %% =========================
-    %% CARE PRODUCTS
-    %% =========================
-
-    PRODUCT_CATEGORY {
-        int id PK
-        string name
-        boolean used_for_statistics
-    }
-
-    PRODUCT {
-        int id PK
-        string name
-        int category_id FK
-        boolean is_user_defined
-    }
-
-    DAILY_PRODUCT_USAGE {
-        int id PK
-        int daily_entry_id FK
-        int product_id FK
-    }
-
-    %% =========================
-    %% SYMPTOMS (core outcome)
-    %% =========================
-
-    SYMPTOM_RECORD {
-        int id PK
-        int daily_entry_id FK
-
-        int itch_level
-        int scratch_frequency
-
-        int redness_level
-        int dryness_level
-
-        boolean oozing
-        boolean skin_cracks
-
-        string affected_areas
-        string spread_image_url
-
-        float weighted_symptom_score
-    }
-
-    SYMPTOM_WEIGHT_CONFIG {
-        int id PK
-        string symptom_key
-        float weight
-    }
-
-    %% =========================
-    %% TIME / CORRELATION MODEL
-    %% =========================
-
-   
-
-    %% =========================
-    %% RELATIONSHIPS
-    %% =========================
-
-    USER ||--o{ DAILY_ENTRY : creates
-
-    DAILY_ENTRY ||--|| PSYCHIC_FACTOR : has
-    DAILY_ENTRY ||--|| HEALTH_FACTOR : has
-    DAILY_ENTRY ||--|| SYMPTOM_RECORD : produces
-
-    DAILY_ENTRY ||--o{ CONTACT_EVENT : includes
-    CONTACT_TYPE ||--o{ CONTACT_EVENT : categorizes
-
-    DAILY_ENTRY ||--o{ DAILY_FOOD_CONSUMPTION : includes
-    FOOD_ITEM ||--o{ DAILY_FOOD_CONSUMPTION : referenced_by
-
-    DAILY_ENTRY ||--o{ DAILY_PRODUCT_USAGE : includes
-    PRODUCT ||--o{ DAILY_PRODUCT_USAGE : referenced_by
-    PRODUCT_CATEGORY ||--o{ PRODUCT : classifies
-
-    SYMPTOM_RECORD ||--o{ SYMPTOM_WEIGHT_CONFIG : uses
-
-
-
+    APP_USER ||--o{ DIARY_ENTRY : creates
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_CONTACT : includes
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_NUTRITION : includes
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_CARE : includes
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_SPREAD_PHOTO : includes
+    APP_USER ||--o{ REFRESH_TOKEN : has
 ```
 
 ## 10\. Size and Performance
