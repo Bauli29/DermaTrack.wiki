@@ -1,9 +1,9 @@
 # DermaTrack Test Plan
 
-**Version:** 1.0  
-**Date:** 2026-04-28  
+**Version:** 2.0  
+**Date:** 2026-05-31  
 **Author:** Team DermaTrack  
-**Project status:** approximately 65% complete  
+**Project status:** approximately 82% complete  
 **Target project:** DermaTrack
 
 ---
@@ -12,6 +12,7 @@
 
 | Date       | Version | Description                                                                                                                                                                               | Author    |
 | ---------- | ------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 2026-05-31 |     2.0 | Updated test plan with current backend/frontend coverage results, expanded Playwright E2E baseline, and refined test execution milestones.                                                 | proettgen |
 | 2026-04-28 |     1.0 | Initial completed test plan based on the RUP Test Plan template, current DermaTrack documentation, current backend/frontend coverage results, and current project testing infrastructure. | proettgen |
 
 ---
@@ -61,9 +62,9 @@ DermaTrack is a web application for dermatological self-tracking. Its core produ
 
 The system is implemented as a modern web application with a **Next.js frontend** and a **Spring Boot backend**. The backend exposes API functionality for authentication and diary-related behavior. The frontend contains user-facing pages, validation logic, API proxy routes, application state handling, and UI components for the main user flows.
 
-The project is currently approximately **65% complete**. The strongest implemented and tested functional area is the diary/daily-tracking domain. Authentication-related backend and frontend utilities are also covered by automated tests. Dashboard, timeline, statistics, and full end-to-end authenticated user journeys remain less mature and require continued test expansion as the product approaches completion.
+The project is currently approximately **82% complete**. Core user flows are implemented: user authentication, daily tracking and diary management, timeline visualization, dashboard access, and statistics. Profile management is partially implemented, while advanced features such as GDPR data export, account deletion, and password reset remain incomplete.
 
-Current testing already includes backend unit/integration coverage and frontend Jest coverage. Future test strategy should extend this foundation with **Playwright-based end-to-end tests** for critical frontend UI flows once the relevant screens and authentication flows are stable enough to test as complete user journeys.
+Current testing already includes backend unit/integration coverage with 94% instruction coverage and 88% branch coverage, and frontend Jest coverage with 92.15% statements and 80.34% branches. Future test strategy should extend this foundation with **Playwright-based end-to-end tests** for critical frontend UI flows once the relevant screens and authentication flows are stable enough to test as complete user journeys.
 
 ## 1.3 Scope
 
@@ -168,8 +169,9 @@ The table below identifies the documentation and resources used for developing t
 | `Appendix-D-Database-Schema.md`                | Yes                  | Yes                  | GitHub Wiki                      | Database model reference for persistence and integrity testing.                                     |
 | `Appendix-E-Architecture-Diagrams.md`          | Yes                  | Yes                  | GitHub Wiki                      | Architecture reference for integration and deployment assumptions.                                  |
 | `Clean-Code-Refactor.md`                       | Yes                  | Yes                  | GitHub Wiki                      | Refactoring context; relevant for regression testing and maintainability.                           |
-| Backend coverage report                        | Yes                  | Yes                  | Local/GitHub Actions test output | Current backend coverage: 97% instruction coverage and 86% branch coverage.                         |
-| Frontend coverage report                       | Yes                  | Yes                  | Local/GitHub Actions test output | Current frontend coverage: 89.04% statements, 75.30% branches, 78.70% functions, 88.06% lines.      |
+| `Software-Metrics.md`                          | Yes                  | Yes                  | GitHub Wiki                      | Metrics setup and coverage tool configuration.                                                      |
+| Backend coverage report                        | Yes                  | Yes                  | Local/GitHub Actions test output | Current backend coverage: 94% instruction coverage and 88% branch coverage.                         |
+| Frontend coverage report                       | Yes                  | Yes                  | Local/GitHub Actions test output | Current frontend coverage: 92.15% statements, 80.34% branches, 87.5% functions, 92.25% lines.      |
 | YouTrack project `DermaTrack`                  | Yes                  | Yes                  | YouTrack                         | Issue, defect, Scrum, and Kanban tracking.                                                          |
 
 ---
@@ -264,7 +266,7 @@ Function testing verifies that DermaTrack features behave according to the docum
 | Test Objective:         | - Ensure proper DermaTrack functionality, including navigation, data entry, validation, request processing, response handling, and retrieval for implemented project features.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Technique:              | - Execute backend unit, service, repository, controller, and integration tests with JUnit, Mockito, AssertJ, Spring Boot Test, Spring Security Test, MockMvc, H2, JaCoCo, and Datafaker where appropriate. </br>- Execute frontend Jest tests for services, validation helpers, auth context utilities, middleware, API helper utilities, error handling, token utilities, diary services, daily-tracking utilities, and reusable UI utility logic. </br>- Use valid and invalid inputs to verify that expected results occur for valid data, appropriate errors occur for invalid data, and business rules are applied correctly. |
 | Completion Criteria:    | - All automated backend and frontend function tests pass in GitHub Actions. </br>- Each implemented P0/P1 functional requirement has at least one happy-path test and at least one negative or validation-path test where the requirement can fail. </br>- Diary CRUD, auth utility behavior, frontend API helpers, validation helpers, and middleware behavior are covered by automated tests. </br>- New or changed critical functionality includes corresponding tests in the same change. </br>- No open YouTrack defect with severity/blocking impact remains for implemented P0 functionality.                                   |
-| Special Considerations: | - DermaTrack is approximately 65% complete, so function testing focuses on implemented and testable functionality. </br>- Dashboard, timeline, statistics, and complete end-to-end authenticated flows should receive deeper automated functional testing as their implementation matures. </br>- Desired future coverage targets are at least 80% line coverage for critical backend business logic, at least 75% branch coverage for critical validation and security logic, and at least 80% line coverage for critical frontend service, validation, and API-proxy modules.                                                    |
+| Special Considerations: | - DermaTrack is approximately 82% complete, so function testing now focuses on production-readiness verification for implemented features and regression prevention as the remaining 18% (advanced features, edge cases) are completed. </br>- Password reset, GDPR data export, and account deletion workflows remain incomplete and should receive detailed testing once implementation is available. </br>- Desired future coverage targets are at least 80% line coverage for critical backend business logic, at least 75% branch coverage for critical validation and security logic, and at least 80% line coverage for critical frontend service, validation, and API-proxy modules.                                                    |
 
 ### 3.1.3 Business Cycle Testing
 
@@ -438,9 +440,9 @@ Milestone dates are intentionally left blank so the project team can enter the o
 | Diary / daily-tracking backend implementation        |                       | Diary model, service, controller, repository, validation, error handling.                 | Diary CRUD and relevant negative paths are tested.                                  |
 | Frontend Next.js baseline                            |                       | Frontend structure, build, lint, formatting, type checking.                               | Frontend CI checks pass.                                                            |
 | Frontend validation and auth utility test baseline   |                       | Auth validation, state utilities, token utilities, backend error utilities, middleware.   | Frontend Jest tests pass.                                                           |
-| Current coverage baseline                            | 06.05.2026                      | Backend JaCoCo and frontend Jest coverage reports.                                        | Current coverage values are recorded in this test plan.                             |
+| Current coverage baseline                            | 2026-05-31            | Backend JaCoCo and frontend Jest coverage reports.                                        | Current coverage values are recorded in this test plan.                             |
 | Manual regression baseline                           |                       | Critical flows manually checked using Appendix B.                                         | Critical manual checks are documented before release or submission.                 |
-| Playwright E2E introduction                          | 06.05.2026                 | Critical frontend UI flows including auth, daily tracking, navigation, and logout.        | P0 UI flows have Playwright tests in CI.                                            |
+| Playwright E2E introduction                          | 2026-05-31            | Critical frontend UI flows including auth, daily tracking, navigation, and logout.        | P0 UI flows have Playwright tests in CI.                                            |
 | Dashboard, timeline, and statistics test expansion   |                       | Feature-specific tests for dashboard, timeline, and statistics as implementation matures. | P1/P2 feature tests are added and pass.                                             |
 | Release readiness test cycle                         |                       | Full automated test suite, coverage review, manual regression, defect review.             | CI passes, critical defects are resolved, and manual checklist has no open blocker. |
 
@@ -466,17 +468,17 @@ The required test-output deliverables for this plan are the backend and frontend
 
 | Coverage Report                | Current Status | Current Result                                                     | Location / Command Reference                                                                                                  |
 | ------------------------------ | -------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Backend JaCoCo coverage report | Available      | 97% instruction coverage, 86% branch coverage                      | Generated by backend Maven/JaCoCo test execution; HTML report typically available at `backend/target/site/jacoco/index.html`. |
-| Frontend Jest coverage report  | Available      | 89.04% statements, 75.30% branches, 78.70% functions, 88.06% lines | Generated by frontend Jest coverage execution.                                                                                |
+| Backend JaCoCo coverage report | Available      | 94% instruction coverage, 88% branch coverage                      | Generated by backend Maven/JaCoCo test execution; HTML report typically available at `backend/target/site/jacoco/index.html`. |
+| Frontend Jest coverage report  | Available      | 92.15% statements, 80.34% branches, 87.5% functions, 92.25% lines | Generated by frontend Jest coverage execution.                                                                                |
 
 ### Current Frontend Coverage Summary
 
 | Metric      |     Current Coverage |
 | ----------- | -------------------: |
-| Statements  |               89.04% |
-| Branches    |               75.30% |
-| Functions   |               78.70% |
-| Lines       |               88.06% |
+| Statements  |               92.15% |
+| Branches    |               80.34% |
+| Functions   |               87.5% |
+| Lines       |               92.25% |
 | Test suites | 12 passed / 12 total |
 | Tests       | 78 passed / 78 total |
 
@@ -484,11 +486,11 @@ The required test-output deliverables for this plan are the backend and frontend
 
 | Metric               |    Current Coverage |
 | -------------------- | ------------------: |
-| Instruction coverage |                 97% |
-| Branch coverage      |                 86% |
-| Classes              |  14 total, 0 missed |
-| Methods              |  51 total, 2 missed |
-| Lines                | 202 total, 2 missed |
+| Instruction coverage |                 94% |
+| Branch coverage      |                 88% |
+| Classes              |  28 total, 0 missed |
+| Methods              | 143 total, 12 missed |
+| Lines                | 695 total, 33 missed |
 
 ### Target Coverage Thresholds
 
