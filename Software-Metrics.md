@@ -11,6 +11,8 @@ A dedicated metrics setup enables continuous inspection and comparison of code q
 - Coupling and cohesion
 - Inheritance depth
 - Method complexity
+- and many more (description can be found on https://github.com/mauricioaniche/ck)
+
 
 ### 1.2 SonarCloud Integration
 
