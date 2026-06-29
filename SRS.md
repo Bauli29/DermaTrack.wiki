@@ -95,42 +95,57 @@ The requirements are structured to enable systematic design and testing of the D
 
 ## 2.1 Product Perspective
 
+2.1 Product Perspective
 DermaTrack is a new, self-contained web-based application designed to help users monitor and track their skin health over time. The system operates as a comprehensive platform consisting of:
 
-### System Architecture
-- **Frontend Application:** Next.js web application providing user interface
-- **Backend API Services:** Spring Boot REST API handling business logic
-- **Database Layer:** PostgreSQL database for persistent data storage
+System Architecture
+- Frontend Application: Next.js (React) web application providing user interface
+- Backend API Services: Spring Boot REST API (Java) handling business logic and authentication
+- Database Layer: PostgreSQL database for persistent data storage (H2 for local development)
+- Authentication: JWT-based token authentication system
+- Deployment: 
+  - Frontend hosted on Vercel (auto-deploy from main branch)
+  - Backend containerized with Docker, deployed on Render
+  - CI/CD pipeline via GitHub Actions
+
+Key Technical Details:
+- Language: TypeScript (frontend), Java 25+ (backend)
+- Build Tools: pnpm (frontend), Maven (backend)
+- Testing Framework: Jest + Playwright (frontend), JUnit + JaCoCo (backend)
+- Code Quality: SonarCloud integration, 80%+ test coverage requirement
 
 ## 2.2 Product Functions
 
 DermaTrack provides the following major functions:
 
 ### 2.2.1 User Management
-- User registration and profile creation
-- Secure authentication and authorization
-- Personal health data management
+- User registration and profile creation (Verified)
+- Secure authentication and authorization J(WT-based auth with use-auth.tsx hook)
+- Personal health data management (Diary entries with IDiaryEntry model)
 
 ### 2.2.2 Skin Tracking & Documentation
-- Skin condition categorization and tagging
-- Body area mapping and organization
-- Chronological tracking of skin changes
+- Skin condition categorization and triggers (Confirmed in code:
+    - Itchiness, inflammation, dryness levels (0-10 scale)
+    - Symptoms: scratching, weeping skin, skin cracks
+    - Contact factors: shower, clothing, animal contact)
+- Chronological tracking of skin changes (Timeline view implemented (timeline/utils.ts))
 
 ### 2.2.3 Analysis & Monitoring
-- Visual comparison of skin conditions over time
-- Progress tracking and trend analysis
-- Automated change detection (future enhancement)
-- Timeline view of skin health journey
+- Visual comparison of skin conditions (Highcharts charts integrated)
+- Progress tracking and trend analysis (Timeline summary implemented)
+- Timeline view of skin health journey (Confirmed in code)
 
 ### 2.2.4 Data Management
 - Secure data storage and retrieval
-- Data export functionality (PDF reports)
+- [OPTIONAL] Data export functionality (PDF reports) - *Status: Future*
 - Data backup and synchronization
+- API Documentation (OpenAPI/Swagger)
 
 ### 2.2.5 Reporting & Insights
-- Progress reports and summaries
-- Visual charts and graphs
-- Historical data visualization
+- Real-time progress tracking with visual charts (Highcharts)
+- Historical trend analysis
+- Before/after skin condition comparisons
+- [OPTIONAL] Automated snapshot comparison - *Status: Future*
 
 ## 2.3 User Classes and Characteristics
 
@@ -162,21 +177,35 @@ DermaTrack provides the following major functions:
 ## 2.4 Design and Implementation Constraints
 
 ### 2.4.1 Regulatory Constraints
-- **Data Protection:** ???
-- **Healthcare Standards:** ???
-- **Accessibility:** ???
+- **Data Protection:** Not addressed
+- **Healthcare Standards:** Not addressed
+- **Accessibility:** Not addressed
 
 ### 2.4.2 Technical Constraints
-- **Browser Compatibility:** Support for modern web browsers only
-- **Response Time:** Page load times under 3 seconds
-- **Concurrent Users:** Support for 1000+ concurrent users
+- Browser Compatibility: 
+  - Modern browsers (Chrome, Firefox, Safari, Edge - latest 2 versions)
+  - Minimum: ES2020 support required
+Response Time: 
+  - Page load times under 3 seconds (target)
+  - [PENDING: Performance optimization & monitoring]
+Concurrent Users: 
+  - Current architecture supports ~100 concurrent users
+  - [FUTURE: Scale to 1000+ requires infrastructure upgrades]
 
 ### 2.4.3 Security Constraints
-- **Authentication:** Multi-factor authentication support
-- **Data Encryption:** (End-to-end encryption for sensitive data)?
-- **HTTPS:** All communications must use secure protocols
-- **Password Policy:** Strong password requirements
-
+- Authentication: 
+  - JWT-based access tokens (15 min expiration)
+  - Refresh tokens (7 days expiration)
+  - [PLANNED: MFA support in Phase 2]
+Data Encryption: 
+  - In-transit: HTTPS/TLS encryption
+  - [PLANNED: End-to-end encryption for sensitive data]
+  - At-rest: Database-level encryption (depends on provider)
+HTTPS: All communications use secure protocols
+Password Policy: Strong requirements enforced
+  - Minimum 12 characters
+  - Uppercase + lowercase + number + special character
+  
 ## 2.5 Assumptions and Dependencies
 
 ### 2.5.1 Assumptions
