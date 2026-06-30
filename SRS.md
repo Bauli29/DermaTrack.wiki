@@ -222,384 +222,392 @@ Password Policy: Strong requirements enforced
 
 # 3. Specific Requirements
 
-## 3.1 Functionality
+## 3.1 Functional Requirements
 
-<img width="470" height="500" alt="Use Case Diagram" src="Images/UseCaseDiagram.png" />
+### 3.1.1 User Management
 
-### 3.1.1 User Registration and Authentication
+#### FR-001: User Registration
 
-**FR-001: User Registration**
-- Brief: The system shall allow users to create accounts using email and password with validation and confirmation
-- [Detailed Requirements](FR-001-User-Registration)
+- Users shall be able to register using an email address and password.
+- Registration input shall be validated before account creation.
+- Duplicate email addresses shall not be permitted.
+- Successfully registered users shall be redirected to the login page.
 
-**FR-002: User Authentication**
-- Brief: The system shall authenticate users via email/password with session management and password reset functionality
-- [Detailed Requirements](FR-002-User-Authentication)
+#### FR-002: User Authentication
 
-**FR-003: Profile Management**
-- Brief: The system shall allow users to manage their personal information, passwords, and account deletion
-- [Detailed Requirements](FR-003-Profile-Management)
+- Users shall be able to log in using their email and password.
+- Authenticated users shall access protected pages only.
+- Invalid credentials shall display an appropriate error message.
+- Password reset functionality shall be available.
+- User sessions shall be securely maintained until logout or expiration.
 
-**FR-004: Logout**
-- Brief: The system shall allow users to securely log out from their account with session invalidation
-- [Detailed Requirements](FR-004-Logout)
+#### FR-003: Profile Management
 
-### 3.1.2 Tracking and Monitoring
+- Users shall be able to update their profile information.
+- Users shall be able to change their password.
+- Users shall be able to delete their account.
+- Profile updates shall be validated before being saved.
 
-**FR-005: Dashboard**
-- Brief: The system shall provide a dashboard with data collection overview, quick entry access, and key statistics summary
-- [Detailed Requirements](FR-005-Dashboard)
+#### FR-004: Logout
 
-**FR-006: Timeline Visualization**
-- Brief: The system shall display a calendar view with visual indicators for data entries and flare-ups with interactive date selection
-- [Detailed Requirements](FR-006-Timeline-Visualization)
+- Users shall be able to securely log out.
+- Logout shall invalidate the current authentication session.
+- Protected pages shall no longer be accessible after logout.
 
-**FR-007: Daily Tracking of Factors & Symptoms with a Questionnaire**
-- Brief: The system shall provide a daily questionnaire for tracking factors and symptoms with image upload and save/discard functionality
-- [Detailed Requirements](FR-007-Daily-Tracking)
 
-**FR-008: Viewing Statistics**
-- Brief: The system shall display statistical summaries with time period selection, showing factors, symptoms, and their correlations
-- [Detailed Requirements](FR-008-Viewing-Statistics)
+### 3.1.2 Tracking
 
-## 3.2 Usability
+#### FR-005: Dashboard
+
+- The dashboard shall provide an overview of the user's tracking data.
+- Users shall be able to start a new tracking entry directly from the dashboard.
+- Key statistics and recent activity shall be displayed.
+- Dashboard data shall refresh whenever the page is opened.
+
+#### FR-006: Timeline
+
+- Users shall be able to browse previous tracking entries in a calendar/timeline view.
+- Days containing entries shall be visually distinguishable.
+- Selecting a date shall display the associated tracking information.
+
+#### FR-007: Daily Tracking
+
+- Users shall be able to complete a daily questionnaire.
+- Users shall be able to record symptoms, triggers, and other daily factors.
+- Users shall be able to upload one or more images.
+- Users shall be able to save or discard an entry.
+
+#### FR-008: Statistics
+
+- Users shall be able to view statistics over selectable time periods.
+- The system shall visualize symptom trends.
+- The system shall display relationships between tracked factors and symptoms.
+
+
+## 3.2 Usability Requirements
 
 ### 3.2.1 User Interface Requirements
 
-**UR-001: Responsive Design**
-- The system shall provide responsive web design supporting desktop and mobile devices
-- The interface shall be usable on screen sizes from 320px to 4K resolution
-- The system shall maintain consistent layout across different browsers
-- Mobile-first design approach with touch-optimized controls
+#### UR-001: Responsive Design
 
-**UR-002: Accessibility**
-- The system shall support keyboard navigation
-- The system shall provide alternative text for images
-- The system shall comply with WCAG 2.1 AA accessibility guidelines
-- Color contrast ratios shall meet minimum accessibility standards
+- The application shall support desktop and mobile browsers.
+- The interface shall adapt to different screen sizes.
+- Navigation shall remain consistent throughout the application.
 
-**UR-003: User Experience**
-- New users shall be able to complete registration within 5 minutes
-- 95% of users shall find the photo upload feature within 5 clicks after opening the app
-- The interface shall provide clear error messages and guidance for user actions
-- Loading indicators shall be displayed for operations taking longer than 1 second
+#### UR-002: Accessibility
 
-**UR-004: Navigation**
-- The system shall implement intuitive navigation patterns following modern web conventions
-- Primary actions shall be easily discoverable and consistently positioned
-- Users shall be able to navigate back to the dashboard from any page
+- Forms shall support keyboard navigation.
+- Images shall provide alternative text where appropriate.
+- Form validation messages shall be clearly visible.
 
-### 3.2.2 Feedback and Notifications
+#### UR-003: User Experience
 
-**UR-005: User Feedback**
-- Success/error notifications shall be displayed for all user actions
-- Draft saving functionality shall be provided for incomplete entries
-- Progress indicators shall be shown for multi-step processes
+- User actions shall provide immediate visual feedback.
+- Loading indicators shall be shown during asynchronous operations.
+- Validation and error messages shall clearly explain problems.
 
-### 3.2.3 Learning and Training Requirements
+#### UR-004: Navigation
 
-**UR-006: Onboarding**
-- The system shall provide guided tour for new users
-- Contextual help tooltips shall be available for complex features
-- First-time users shall receive progressive disclosure of advanced features
+- Users shall be able to reach every major feature from the navigation menu.
+- Users shall be able to return to the dashboard from every authenticated page.
 
-## 3.3 Reliability
+
+## 3.3 Reliability Requirements
 
 ### 3.3.1 Availability Requirements
 
-**RR-001: System Uptime**
-- The system shall maintain 99.5% uptime during business hours (8 AM - 8 PM local time)
-- Planned maintenance windows shall not exceed 4 hours per month
-- System status shall be monitored via health check endpoints
-- Frontend (Vercel) and Backend (Render) services shall have independent uptime monitoring
+#### RR-001: Availability
 
-**RR-002: Database Availability**
-- When database connection fails, users shall be notified immediately via header notification
-- The system shall implement automatic retry mechanisms for transient database failures
-- Health check endpoints shall monitor database connectivity status
+- The backend API shall return appropriate error responses when services are unavailable.
+- Users shall receive meaningful error messages when requests fail.
 
-### 3.3.2 Backup and Recovery
+### 3.3.2 Data Integrity
 
-**RR-003: Data Backup**
-- The system shall perform automated daily backups of user data
-- The system shall maintain backup retention for 30 days minimum
-- Backup verification shall be performed weekly
-- Recovery procedures shall be documented and tested quarterly
+#### RR-002: Data Integrity
 
-**RR-004: Data Integrity**
-- All database operations shall use ACID-compliant transactions
-- Data consistency shall be maintained through PostgreSQL's transaction management
-- Rollback mechanisms shall be in place for failed operations
+- User data shall only be accessible by the authenticated owner.
+- Database operations shall preserve data consistency.
+- Invalid input shall not be stored.
 
 ### 3.3.3 Error Handling
 
-**RR-005: Graceful Degradation**
-- The system shall handle upload failures gracefully with retry mechanisms
-- The system shall display meaningful, user-friendly error messages
-- Exception monitoring and logging shall capture all application errors
-- Failed operations shall not corrupt existing data
+#### RR-003: Error Handling
 
-**RR-006: Fault Detection and Recovery**
-- The system shall implement exception handling at all architectural layers
-- Critical errors shall trigger automated alerts to system administrators
-- The system shall attempt automatic recovery where possible (e.g., connection retry, session restoration)
+- Failed requests shall not crash the application.
+- Image upload failures shall return informative error messages.
+- Unexpected errors shall be logged by the server.
+
+#### RR-004: Security
+
+- Passwords shall be securely hashed before storage.
+- Authentication shall protect all restricted endpoints.
+- HTTPS shall be used in deployed environments.
+- Authentication tokens shall be validated on every protected request.
+
 
 ## 3.4 Performance
 
 ### 3.4.1 Response Time Requirements
 
-**PR-001: Page Load Times**
-- Initial page load shall complete within 3 seconds on broadband connection
-- Image uploads shall provide progress indicators for files larger than 2MB
-- Photo gallery loading shall complete within 5 seconds for 50 images
-- Next.js static pages shall load within 1 second
-- API response time for simple queries shall not exceed 500ms
+#### PR-001: Page Load Performance
+- The application shall load pages within an acceptable time under normal network conditions.
+- Loading indicators shall be displayed during asynchronous operations.
+- Image uploads shall provide visual feedback while files are being uploaded.
+- API requests shall return responses within a reasonable time during normal operation.
 
-**PR-002: Database Query Performance**
-- 95% of Timeline requests shall be handled within 2 seconds under normal operation
-- Database queries shall be optimized with appropriate indexes
-- Connection pooling shall be used to manage database connections efficiently
-- Pagination shall be implemented for large datasets to maintain performance
+#### PR-002: Database Performance
+- Database queries shall be optimized to support responsive user interactions.
+- Appropriate indexing shall be used for frequently queried data.
+- User-specific data shall be retrieved efficiently to minimize response times.
 
-**PR-003: Throughput Requirements**
-- The system shall support 1000 concurrent users
-- The system shall handle 100 simultaneous photo uploads
-- Timeline view shall handle simultaneous access by multiple users without degradation
-- Rate limiting shall be implemented to prevent system overload
+#### PR-003: Resource Usage
+- The system shall support multiple authenticated users simultaneously.
+- The application shall efficiently manage uploaded images and tracking data.
+- Pagination or incremental loading shall be used where appropriate for larger datasets.
+
 
 ### 3.4.2 Resource Management
 
-**PR-004: Caching Strategies**
-- Browser caching shall be enabled for static assets
-- Database query results shall be cached where appropriate
-- Lazy loading shall be implemented for Next.js components
-- Image optimization and compression shall be applied automatically
+#### PR-004: Client-side Optimization
+- Static assets shall be cached by the browser where supported.
+- Images shall be optimized for web delivery.
+- Components and pages shall be loaded efficiently to reduce unnecessary resource usage.
 
-**PR-005: Storage Requirements**
-- Image files shall be compressed before storage
-- Storage capacity planning shall accommodate projected user growth
-- Asynchronous processing shall be used for heavy operations
-- Database schema shall be optimized for query performance
+#### PR-005: Storage Management
+- Uploaded images shall be stored securely.
+- Database storage shall be organized to support efficient retrieval of tracking data.
+- Unused temporary resources shall be cleaned up when no longer needed.
 
-**PR-006: Load Management**
-- Rate limiting shall prevent excessive API calls per user/IP
-- Large datasets shall be paginated to reduce memory usage
-- Background tasks shall not impact real-time user interactions
+#### PR-006: Request Management
+- Invalid or excessive requests shall be handled gracefully.
+- Large datasets shall be loaded efficiently to maintain application responsiveness.
+- Long-running operations shall provide appropriate user feedback.
+
 
 ## 3.5 Supportability
 
 ### 3.5.1 Maintenance Requirements
 
-**SR-001: Code Standards**
-- Backend code shall follow Spring Boot best practices and Clean Code principles
-- Frontend code shall follow React/Next.js coding standards
-- ESLint and Prettier shall enforce consistent code formatting
-- All code shall include comprehensive documentation
-- Unit test coverage shall be minimum 80%
-- Regular code reviews shall be conducted for all changes
+#### SR-001: Code Standards
+- Backend code shall follow Spring Boot best practices.
+- Frontend code shall follow React and Next.js best practices.
+- ESLint and Prettier shall be used to maintain consistent code formatting.
+- Source code shall be organized to promote readability and maintainability.
+- Code changes shall be managed through version control.
 
-**SR-002: Testing Infrastructure**
-- All API endpoints shall have automated tests
-- Test Containers shall be used for isolated database testing
-- Mock services shall be provided for external dependencies
-- CI/CD pipeline shall run automated tests on every commit
-- Test results shall be logged and easily understandable
+#### SR-002: Testing
+- Core application functionality shall be verified through automated tests where available.
+- Manual testing shall be performed before releases.
+- Test cases shall validate major user workflows.
 
-**SR-003: Logging and Monitoring**
-- The system shall implement comprehensive application logging at all layers
-- Exception monitoring shall capture and report all errors
-- Performance metrics shall be collected and monitored
-- Health check endpoints shall be available for system status monitoring
-- Log levels shall be configurable per environment
+#### SR-003: Logging
+- Application errors shall be logged by the backend.
+- Log messages shall support debugging and issue investigation.
+- Logging levels shall be configurable for different environments.
+
 
 ### 3.5.2 Modifiability and Extensibility
 
-**SR-004: Architecture Patterns**
-- Layered architecture shall maintain clear boundaries between layers
-- Repository Pattern shall be used for data access abstraction
-- DTO Pattern shall decouple API contracts from database entities
-- Observer Pattern shall be used for event-driven notifications
-- Dependency injection shall be used for testable, loosely coupled components
+#### SR-004: Software Architecture
+- The backend shall follow a layered architecture.
+- Data access shall be separated from business logic.
+- API models shall be separated from database entities using DTOs where appropriate.
+- Dependency injection shall be used to improve modularity and testability.
 
-**SR-005: Code Organization**
-- Frontend shall follow Atomic Design pattern (atoms → molecules → organisms → templates)
-- Backend shall use domain-driven package structure
-- Interface-based programming shall enable component substitution
-- Configuration shall be externalized from code
+#### SR-005: Code Organization
+- Frontend components shall be organized into reusable modules.
+- Backend packages shall separate controllers, services, repositories, and models.
+- Configuration values shall be externalized from application code.
+
 
 ### 3.5.3 Configuration Management
 
-**SR-006: Environment Configuration**
-- The system shall support multiple deployment environments (dev, staging, production)
-- Environment-specific configurations shall be managed separately
-- Sensitive configuration data shall be stored securely (environment variables, secrets management)
-- H2 in-memory database shall be used for local development
-- PostgreSQL shall be used for staging and production environments
+#### SR-006: Environment Configuration
+- The application shall support separate development and production environments.
+- Environment-specific configuration shall be managed using environment variables.
+- Sensitive configuration values shall not be hardcoded.
 
-**SR-007: Deployment and DevOps**
-- Docker containers shall be used for backend deployment
-- CI/CD pipelines shall automate build, test, and deployment processes
-- Database migrations shall be managed through version-controlled scripts
-- Rollback procedures shall be documented and tested
+#### SR-007: Deployment
+- The frontend shall be deployable independently from the backend.
+- The backend shall support containerized deployment using Docker.
+- Database schema changes shall be managed through migration scripts where applicable.
 
 ## 3.6 Design Constraints
 
 ### 3.6.1 Technology Constraints
 
-**DC-001: Frontend Technology Stack**
-- Frontend shall be implemented using Next.js 15 (or 16) with React 19
-- TypeScript shall be used for type safety
-- Styling shall use CSS modules or styled-components
-- Form validation shall use Zod schema validation library
-- State management shall use React Context API and custom hooks
-- Component structure shall follow Atomic Design principles
+#### DC-001: Frontend Technology Stack
+- The frontend shall be implemented using Next.js with React.
+- TypeScript shall be used throughout the frontend application.
+- Styling shall be implemented using the project's established styling approach.
+- Form validation shall use Zod.
+- State management shall use React Context API and custom hooks where appropriate.
 
-**DC-002: Backend Technology Stack**
-- Backend shall be implemented using Spring Boot 3.5 with Java 21
-- Database access shall use Spring Data JPA with Hibernate ORM
-- API design shall follow REST principles
-- API documentation shall be generated using SpringDoc/OpenAPI (Swagger)
-- Entity-DTO mapping shall use MapStruct
-- Authentication shall be handled by Spring Security
+#### DC-002: Backend Technology Stack
+- The backend shall be implemented using Spring Boot with Java.
+- Database access shall use Spring Data JPA with Hibernate.
+- The backend shall expose a RESTful API.
+- API documentation shall be provided using SpringDoc/OpenAPI.
+- Authentication and authorization shall be implemented using Spring Security.
 
-**DC-003: Database Constraints**
-- Production database shall be PostgreSQL 13 or higher (hosted on Neon)
-- Development database shall be H2 in-memory database
-- Database schema shall support future scalability requirements
-- All entities shall use UUID as primary keys
-- Database migrations shall be managed through Flyway or Liquibase
-- ACID compliance is mandatory for all transactions
+#### DC-003: Database Constraints
+- PostgreSQL shall be used as the primary database.
+- Entities shall use UUIDs as primary keys where applicable.
+- Database transactions shall ensure data consistency through ACID-compliant operations.
 
-**DC-004: API and Integration Constraints**
-- REST API shall be the only interface between frontend and backend
-- API contracts shall be documented using OpenAPI 3.0 specification
-- JSON shall be the data exchange format
-- API versioning shall be supported for backward compatibility
-- CORS shall be properly configured for frontend-backend communication
+#### DC-004: API Constraints
+- Communication between frontend and backend shall use a REST API.
+- JSON shall be used as the data exchange format.
+- CORS shall be configured to allow communication between the frontend and backend.
+
 
 ### 3.6.2 Architectural Constraints
 
-**DC-005: Architecture Pattern**
-- System shall follow 3-tier layered architecture (Presentation, Business Logic, Data Access)
-- Monolithic modular architecture shall be used (not microservices)
-- Clear separation of concerns shall be maintained between layers
-- Frontend and backend shall be deployed independently
+#### DC-005: Software Architecture
+- The application shall follow a layered architecture consisting of presentation, business logic, and data access layers.
+- The system shall be implemented as a modular monolithic application.
+- Responsibilities shall be clearly separated between application layers.
+- Frontend and backend shall be deployable independently.
 
-**DC-006: Security Architecture**
-- All communications shall use HTTPS/TLS 1.3 minimum
-- Authentication shall use JWT tokens with appropriate expiration
-- Sensitive data shall be encrypted at rest and in transit
-- Spring Security shall handle authentication and authorization
-- Password storage shall use industry-standard hashing (BCrypt)
-- CSRF protection shall be implemented where applicable
+#### DC-006: Security Architecture
+- Authentication shall be required for protected resources.
+- Passwords shall be securely hashed before storage.
+- Communication shall use HTTPS in deployed environments.
+- Spring Security shall manage authentication and authorization.
+- Authentication tokens shall be validated for protected API requests.
 
-**DC-007: Deployment Constraints**
-- Frontend shall be deployed on Vercel (or equivalent CDN platform)
-- Backend shall be deployed on Render using Docker containers
-- Database shall be hosted on managed PostgreSQL service (Neon)
-- All deployments shall use CI/CD pipelines
-- Environment-specific configurations shall be managed separately
+#### DC-007: Deployment Constraints
+- The frontend shall support deployment as a standalone web application.
+- The backend shall support containerized deployment using Docker.
+- Environment-specific configuration shall be managed using environment variables.
+- The frontend, backend, and database shall be deployable independently.
+
 
 ## 3.7 Online User Documentation and Help System Requirements
 
-**Beispielhaft (tbd):**
+#### DR-001: User Guidance
+- The application shall provide clear navigation and descriptive user interface elements.
+- Validation and error messages shall assist users in correcting invalid input.
+- Feedback shall be provided after successful and unsuccessful user actions.
 
-**DR-001: Help System**
-- [Help system requirements to be defined by team]
-
-**DR-002: User Documentation**
-- [User guide and FAQ requirements to be defined]
+#### DR-002: User Documentation
+- A README shall describe how to build, configure, and run the application.
+- API documentation shall be available through the OpenAPI/Swagger interface.
+- Project documentation shall describe the system architecture and implemented features.
 
 ## 3.8 Purchased Components
 
-**Beispielhaft (tbd):**
+### PC-001: Third-Party Components
 
-**PC-001: Third-Party Libraries**
-- React framework and ecosystem (MIT License)
-- Spring Boot framework (Apache License 2.0)
-- PostgreSQL database (PostgreSQL License)
-- [Additional third-party components to be evaluated]
+The system depends on the following third-party software components:
+
+- Next.js (MIT License)
+- React (MIT License)
+- TypeScript (Apache License 2.0)
+- Spring Boot (Apache License 2.0)
+- Spring Security (Apache License 2.0)
+- Spring Data JPA (Apache License 2.0)
+- Hibernate ORM (GNU LGPL 2.1)
+- PostgreSQL (PostgreSQL License)
+- OpenAPI / SpringDoc (Apache License 2.0)
+- Zod (MIT License)
+
+All third-party libraries shall be included through standard package managers and maintained using their recommended versions.
+
+---
 
 ## 3.9 Interfaces
 
 ### 3.9.1 User Interfaces
 
-**Beispielhaft (tbd):**
+#### UI-001: Web Application Interface
 
-**UI-001: Web Interface Requirements**
-- Primary interface shall be responsive web application
-- Interface shall support touch gestures on mobile devices
-- [Detailed UI mockups and wireframes to be created separately]
+- The primary user interface shall be a responsive web application.
+- Users shall interact with the system through standard web browsers.
+- The interface shall support desktop and mobile devices.
+- Navigation shall provide access to authentication, dashboard, tracking, timeline, statistics, and profile management.
+
+---
 
 ### 3.9.2 Hardware Interfaces
 
-**Beispielhaft (tbd):**
+#### HI-001: Device Camera and File System
 
-**HI-001: Camera Interface**
-- System shall integrate with device camera APIs for photo capture
-- System shall support file upload from device storage
-- [Additional hardware interface requirements to be defined]
+- The application shall support uploading images from the user's device.
+- Where supported by the browser, users may capture images using the device camera.
+- Image selection shall use the browser's standard file picker interface.
+
+---
 
 ### 3.9.3 Software Interfaces
 
-**Beispielhaft (tbd):**
+#### SI-001: Database Interface
 
-**SI-001: Database Interface**
-- Application shall interface with PostgreSQL using JDBC drivers
-- Connection pooling shall be implemented for database efficiency
-- Database migrations shall be managed through Spring Boot
+- The backend shall communicate with a PostgreSQL database using Spring Data JPA and Hibernate.
+- Database access shall be abstracted through repository interfaces.
 
-**SI-002: External Services**
-- [Cloud storage interface requirements to be defined]
-- [Email service interface for notifications to be defined]
+#### SI-002: REST API
 
-### 3.9.4 Communications Interfaces
+- The frontend shall communicate with the backend exclusively through RESTful HTTP endpoints.
+- JSON shall be used for all request and response payloads.
+- API documentation shall be available through the OpenAPI (Swagger) interface.
 
-**Beispielhaft (tbd):**
+---
 
-**CI-001: Network Protocols**
-- All client-server communication shall use HTTPS
-- API endpoints shall follow RESTful design principles
-- WebSocket connections for real-time features (if applicable)
+### 3.9.4 Communication Interfaces
+
+#### CI-001: Network Communication
+
+- Client-server communication shall use HTTPS in deployed environments.
+- REST endpoints shall use standard HTTP methods (GET, POST, PUT, DELETE).
+- Responses shall use standard HTTP status codes to indicate request results.
+
+---
 
 ## 3.10 Licensing Requirements
 
-**Beispielhaft (tbd):**
+### LR-001: Open Source Software
 
-**LR-001: Open Source Compliance**
-- All used open-source components shall be properly attributed
-- License compatibility shall be verified for all dependencies
-- [Commercial licensing requirements to be defined if applicable]
+- The project shall comply with the licenses of all third-party dependencies.
+- License information shall remain available within the project documentation.
+- No proprietary software shall be required to build or run the application.
+
+---
 
 ## 3.11 Legal, Copyright and Other Notices
 
-**Beispielhaft (tbd):**
+### LN-001: Privacy
 
-**LN-001: Privacy Policy**
-- System shall display clear privacy policy regarding data handling
-- Users must consent to data processing before account creation
-- GDPR compliance notices shall be implemented for EU users
+- User data shall only be processed for the functionality provided by the application.
+- Passwords shall never be stored in plain text.
+- Access to personal data shall be restricted to authenticated users.
 
-**LN-002: Terms of Service**
-- Clear terms of service shall be presented during registration
-- [Additional legal requirements to be defined with legal counsel]
+### LN-002: Copyright
+
+- The source code shall remain subject to the project's selected software license.
+- Third-party libraries shall retain their original copyright and license notices.
+
+---
 
 ## 3.12 Applicable Standards
 
-**Beispielhaft (tbd):**
+### AS-001: Web Standards
 
-**AS-001: Web Standards**
-- HTML5, CSS3, and ECMAScript standards compliance
-- W3C accessibility guidelines (WCAG 2.1 AA)
-- HTTP/HTTPS protocol standards
+- The application shall conform to HTML5, CSS3, and ECMAScript standards.
+- RESTful communication shall use the HTTP/HTTPS protocol.
+- JSON shall be used as the standard data exchange format.
 
-**AS-002: Security Standards**
-- OWASP security guidelines for web applications
-- [Additional security standards to be defined]
+### AS-002: Accessibility
 
-**AS-003: Data Protection Standards**
-- GDPR compliance for EU data protection
-- [Additional regional privacy law compliance to be evaluated]
+- The user interface should follow the principles of WCAG 2.1 Level AA where practical.
+- Form controls shall support keyboard navigation.
+- Images shall include alternative text where appropriate.
+
+### AS-003: Security
+
+- Authentication shall follow Spring Security best practices.
+- Passwords shall be hashed using BCrypt.
+- The application should follow the OWASP recommendations for secure web applications.
 
 ---
 
