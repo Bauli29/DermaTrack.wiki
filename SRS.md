@@ -756,7 +756,7 @@ This appendix will contain:
 
 ### API Documentation (Swagger/OpenAPI)
 
-**Live API Documentation:** [Swagger UI](Verlinkung)
+**Live API Documentation:** Swagger UI is available in the running application at `/swagger`.
 **Production API Docs:** [TBD - Production Swagger URL]*
 
 The complete API specification is maintained using Swagger/OpenAPI 3.0 and includes:

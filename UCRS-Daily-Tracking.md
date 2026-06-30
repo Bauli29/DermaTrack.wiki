@@ -1,49 +1,80 @@
-## **1. Use Case: User creates a diary entry (Daily Tracking)**
+## 1. Use Case: User Creates or Updates a Diary Entry (Daily Tracking)
+
+### Current Status
+
+Implemented in the current codebase.
+
+- Frontend route: `/tracking/daily`
+- Main frontend template: `frontend/src/components/templates/daily-tracking`
+- Frontend services: `frontend/src/services/diary`, `frontend/src/services/uploads`
+- Backend controller: `DiaryController` under `/api/diary`
+- Backend upload controller: `ImageUploadController` under `/api/uploads`
+- Persistence: `diary_entry` plus element collection tables and filesystem image storage
 
 ### Step-by-Step Realization
 
-**Frontend:**
+**Frontend**
 
-* User navigates to the Daily Tracking page (`/tracking`).
-* The `TrackingDailyPage` (e.g., `src/app/tracking/page.tsx`) displays a form for factors, symptoms, and image upload.
-* User fills out the form and clicks "Save".
-* The form data is validated on the client and sent via the `TrackingService` (e.g., `lib/backend-client.ts`) to the backend REST API (`POST /api/diary/entries`).
+1. The user opens `/tracking/daily`, optionally with `?date=YYYY-MM-DD` from the timeline.
+2. `DailyTrackingTemplate` initializes the selected date and rejects future dates in the UI.
+3. The page calls `GET /api/diary/by-date?date=YYYY-MM-DD` to load an existing entry for that user/date.
+4. The user edits psyche ratings, factor groups, symptom ratings, notes, and optional images.
+5. New images are uploaded first through `POST /api/uploads/images`.
+6. The diary payload is then submitted through:
+   - `POST /api/diary` for a new entry.
+   - `PUT /api/diary/{id}` for an existing entry.
+7. On successful save, the form shows success feedback and redirects back to the dashboard.
 
-**Backend:**
+**Backend**
 
-* The request is received by `DiaryController` (`backend/diary/api/controller/DiaryController.java`).
-* `DiaryController` calls `DiaryService` for business logic and validation.
-* `DiaryService` uses `DiaryEntryRepository` to persist the entry in the database.
-* Images are processed (compressed, validated) and stored securely.
+1. `ImageUploadController` validates authenticated ownership context, file size, and JPEG/PNG signatures.
+2. `ImageStorageService` writes accepted image bytes to `${DERMATRACK_UPLOAD_DIR:uploads/images}/{userId}/{fileName}`.
+3. `DiaryController` receives create/update requests.
+4. `DiaryService` resolves the authenticated `AppUser`, validates date ownership and uniqueness, maps DTOs through `DiaryEntryMapper`, and persists via `IDiaryEntryRepository`.
+5. The database enforces one diary entry per `(user_id, entry_date)`.
 
-**Database:**
+**Database and Storage**
 
-* The new diary entry is saved in the `diary_entry` table, with references to uploaded images.
+- Structured diary data is saved in `diary_entry`.
+- Custom factors and image URLs are stored in element collection tables.
+- Image bytes are stored on the backend filesystem, not in the database.
 
-**Response:**
-
-* Backend returns the created entry.
-* Frontend updates the UI and navigates to the Timeline Visualization.
+### Sequence
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant TrackingDailyPage
-    participant TrackingService
-    participant DiaryController
-    participant DiaryService
-    participant DiaryEntryRepository
-    participant Database
+    participant DailyPage as DailyTrackingTemplate
+    participant DiaryFE as Frontend diary service
+    participant UploadFE as Frontend upload service
+    participant DiaryAPI as DiaryController
+    participant UploadAPI as ImageUploadController
+    participant DB as Database
+    participant FS as Filesystem
 
-    User->>TrackingDailyPage: Fill out diary form
-    TrackingDailyPage->>TrackingService: Validate & send POST /api/diary/entries
-    TrackingService->>DiaryController: API request with form data
-    DiaryController->>DiaryService: validateAndSaveEntry(data)
-    DiaryService->>DiaryEntryRepository: save(entry)
-    DiaryEntryRepository->>Database: Insert diary_entry, images
-    Database-->>DiaryEntryRepository: Entry saved
-    DiaryEntryRepository-->>DiaryService: Entry persisted
-    DiaryService-->>DiaryController: Return created entry
-    DiaryController-->>TrackingService: API response (entry)
-    TrackingService-->>TrackingDailyPage: Update UI, navigate to timeline
+    User->>DailyPage: Open /tracking/daily?date=YYYY-MM-DD
+    DailyPage->>DiaryFE: getDiaryEntryByDate(date)
+    DiaryFE->>DiaryAPI: GET /api/diary/by-date?date=...
+    DiaryAPI->>DB: findByUser_IdAndEntryDate
+    DB-->>DiaryAPI: Existing entry or none
+    DiaryAPI-->>DailyPage: Entry data or 404 handled as empty form
+
+    User->>DailyPage: Fill form and choose images
+    DailyPage->>UploadFE: uploadImage(file)
+    UploadFE->>UploadAPI: POST /api/uploads/images
+    UploadAPI->>FS: Store validated JPEG/PNG
+    UploadAPI-->>DailyPage: Image URL
+
+    DailyPage->>DiaryFE: createDiaryEntry(payload)
+    DiaryFE->>DiaryAPI: POST /api/diary or PUT /api/diary/{id}
+    DiaryAPI->>DB: Save diary entry for current user/date
+    DB-->>DiaryAPI: Saved entry
+    DiaryAPI-->>DailyPage: Success
 ```
+
+### Important Constraints
+
+- Future dates are blocked in the UI.
+- Backend uniqueness prevents duplicate entries for the same user and date.
+- Uploads are limited to JPEG/PNG and 5 MB per file.
+- The backend currently stores original image bytes; it does not strip EXIF data, create thumbnails, or upload to S3/object storage.

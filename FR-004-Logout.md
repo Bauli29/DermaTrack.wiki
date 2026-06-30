@@ -14,7 +14,7 @@ This Use-Case Realization Specification covers the FR-004 Logout use case from t
 - **Audit Log**: Record of security-relevant events
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-002: User Authentication](FR-002-User-Authentication)
 - DermaTrack Security Architecture Document
 - DermaTrack UI Mockups (Appendix C)
@@ -88,4 +88,4 @@ System clears client data locally and attempts server invalidation in background
 - [FR-002: User Authentication](FR-002-User-Authentication)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)

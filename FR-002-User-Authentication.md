@@ -12,7 +12,7 @@ This Use-Case Realization Specification covers the FR-002 User Authentication us
 
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-001: User Registration](FR-001-User-Registration)
 - [FR-004: Logout](FR-004-Logout)
 - DermaTrack Security Architecture Document
@@ -101,4 +101,4 @@ System prompts user to request new reset link
 - [FR-004: Logout](FR-004-Logout)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)

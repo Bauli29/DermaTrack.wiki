@@ -1,5 +1,7 @@
 # Appendix B: Use Case and Sequence Diagrams
 
+**Status note:** These diagrams are historical visual references. Use [SAD](./SAD), [UCRS - Daily Tracking](./UCRS-Daily-Tracking), [UCRS - Timeline](./UCRS-Timeline), and [UCRS - Statistics](./UCRS-Statistics) as the current implementation source of truth when a diagram conflicts with the codebase.
+
 ## Use Case Diagrams
 
 <img width="470" height="500" alt="Use Case Diagram" src="Images/UseCaseDiagram.png" />
@@ -34,4 +36,4 @@ FR008:
 
 ---
 
-**Back to:** [Supporting Information](./4-Supporting-Information)
+**Back to:** [Home](./Home)

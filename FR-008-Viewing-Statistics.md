@@ -16,7 +16,7 @@ This Use-Case Realization Specification covers the FR-008 Viewing Statistics use
 - **Export**: Functionality to download data/visualizations
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-005: Dashboard](FR-005-Dashboard)
 - [FR-006: Timeline Visualization](FR-006-Timeline-Visualization)
 - [FR-007: Daily Tracking](FR-007-Daily-Tracking)
@@ -167,4 +167,4 @@ classDef Class_02 fill:#000000
 - [FR-007: Daily Tracking](FR-007-Daily-Tracking)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)

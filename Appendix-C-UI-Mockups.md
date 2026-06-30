@@ -1,5 +1,7 @@
 # Appendix C: User Interface Mockups
 
+**Status note:** These mockups are historical visual references. Use [SAD](./SAD), [Home](./Home), and the current frontend implementation as the source of truth for implemented routes and workflows.
+
 ## Desktop Web Interface Mockups
 
 ### Dashboard/Home Page
@@ -26,4 +28,4 @@
 
 ---
 
-**Back to:** [Supporting Information](./4-Supporting-Information)
+**Back to:** [Home](./Home)

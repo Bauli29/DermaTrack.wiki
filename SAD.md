@@ -1,708 +1,578 @@
-## 1\. Introduction
+# Software Architecture Document (SAD) - DermaTrack
 
-### 1.1 Purpose 
-This Software Architecture Document (SAD) describes the high-level architecture, key design decisions, and rationale for DermaTrack. It communicates the system structure and interfaces to stakeholders (developers, architects, QA, DevOps, and product owners), guides implementation and integration, and records architecturally significant decisions to support maintenance and evolution.
+**Version:** 2.0
+**Last updated:** 2026-06-30
+**Baseline:** local `main` at `149b0a9` (`origin/main` even), wiki synced at `8c67ad3`
+**Status:** Current implementation architecture, not a target-state proposal
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+This Software Architecture Document describes the current DermaTrack architecture as implemented in the codebase. It replaces older SAD content that mixed implemented functionality with planned features such as profile management, password reset, body-area catalogs, presigned uploads, S3 storage, migration tooling, and strategy-based statistics extensions.
+
+The document is intended for developers, reviewers, and project stakeholders who need a reliable map of the implemented system before changing architecture, APIs, data structures, deployment, or quality controls.
 
 ### 1.2 Scope
-This document covers the architecture of the DermaTrack web application including:
-- Functional boundaries and primary use cases (daily tracking, timeline, statistics, user management).
-- Architectural views: Use-Case, Logical, Process, Deployment, and Implementation.
-- Major components, module organization, interfaces, and data flow.
-- Key design decisions, quality attribute goals, constraints, and risks.
-Excluded: low-level source code listings, detailed API reference (refer to OpenAPI/Swagger), and test case implementations.
 
-### 1.3 Definitions, Acronyms and Abreviations
-| Term / Acronym | Abbreviation | Definition |
-|---|---:|---|
-| Software Architecture Document | SAD | Document describing the high-level design, components, and architecture decisions for DermaTrack. |
-| Application Programming Interface | API | Interface exposed by the backend for communication with the frontend (typically RESTful endpoints). |
-| Representational State Transfer | REST | Architectural style for networked applications; used for backend HTTP APIs. |
-| Server-Side Rendering | SSR | Next.js rendering mode where pages are rendered on the server per request. |
-| Static Site Generation | SSG | Next.js rendering mode where pages are pre-rendered at build time. |
-| Continuous Integration / Continuous Deployment | CI/CD | Automated build/test/deploy pipeline practices. |
-| Universally Unique Identifier | UUID | 128-bit identifier used as primary keys for entities. |
-| Java Persistence API | JPA | Java specification for ORM used with Spring Data repositories. |
-| HyperText Transfer Protocol Secure | HTTPS | Secure HTTP used for encrypted communication. |
-| Domain-Driven Design | DDD | Software design approach used to organize backend packages by domain. |
-| Zod | — | TypeScript-first schema validation library used for frontend validation. |
-| PostgreSQL | — | Production relational database chosen for the project. |
-| H2 | — | In-memory relational database used for local development/testing. |
-| OpenAPI / Swagger | — | API specification and interactive documentation (SpringDoc / swagger-ui). |
-| Spring Boot | — | Java framework used for building the backend services. |
-| Next.js | — | React framework used for the frontend (App Router, SSR/SSG). |
+DermaTrack is a web application for users who want to record eczema-related daily symptoms, possible trigger factors, notes, and photos, then review the information through dashboard, timeline, and statistics views.
+
+Current implemented scope:
+
+- Registration, login, refresh-token based session renewal, and logout.
+- Protected product routes for dashboard, daily tracking, timeline, and statistics.
+- Daily diary entry creation and update, with one entry per user and date.
+- Authenticated image upload, retrieval, and deletion through backend filesystem storage.
+- Timeline calendar and monthly diary review based on date-range diary queries.
+- Statistics charts for psyche and weighted symptoms, symptoms, and category correlations.
+- Client-side statistics export to CSV plus Highcharts PNG/PDF chart export.
+- OpenAPI/Swagger support for backend and frontend documentation pages.
+- Frontend and backend CI for build, lint/typecheck, tests, coverage, SonarCloud, and CK metrics.
+
+Known not implemented in the current codebase:
+
+- Backend current-user/profile API and editable profile management.
+- Password reset, email verification, or email delivery workflows.
+- Backend data export API or account deletion/GDPR erasure workflow.
+- Backend `/api/statistics/factor-impacts` endpoint.
+- Database migration tooling such as Flyway or Liquibase.
+- Durable object storage for images, presigned upload URLs, thumbnails, or EXIF stripping.
+- Body-area catalog, anatomical hierarchy, photo annotation model, or dedicated photo metadata entity.
+
+### 1.3 Definitions and Acronyms
+
+| Term | Meaning |
+| --- | --- |
+| API | Application Programming Interface |
+| ASR | Architecture Significant Requirement |
+| CI | Continuous Integration |
+| DTO | Data Transfer Object |
+| ERD | Entity Relationship Diagram |
+| FR | Functional Requirement |
+| JWT | JSON Web Token |
+| SAD | Software Architecture Document |
+| SRS | Software Requirements Specification |
+| UCRS | Use-Case Realization Specification |
 
 ### 1.4 References
-| Title | Date | Publishing organization |
-|---|---:|---|
-| [DermaTrack — GitHub Repository](https://github.com/Bauli29/DermaTrack) | 2025-12-01 | DermaTrack |
-| [DermaTrack Discussions](https://github.com/Bauli29/DermaTrack/discussions) | 2025-12-01 | DermaTrack |
 
-### 1.5 Overview
-This Software Architecture Document (SAD) provides a concise, navigable map of the DermaTrack architecture, design decisions, and implementation guidance. Use the links below to jump to each major view or topic. Short descriptions indicate the purpose of each section.
+- [SRS](./SRS)
+- [ASR - Architecture Significant Requirements](./ASR-Architecture-Significant-Requirements)
+- [UCRS - Daily Tracking](./UCRS-Daily-Tracking)
+- [UCRS - Timeline](./UCRS-Timeline)
+- [UCRS - Statistics](./UCRS-Statistics)
+- [Appendix D - Database Schema](./Appendix-D-Database-Schema)
+- [Appendix E - Architecture Diagrams](./Appendix-E-Architecture-Diagrams)
+- [Test Plan](./Test-Plan)
+- Source code in `frontend/`, `backend/`, root `package.json`, and `.github/workflows/`
 
-1. [1. Introduction](#1-introduction) — Document purpose, scope, definitions, and references.  
-   - [1.1 Purpose](#11-purpose)  
-   - [1.2 Scope](#12-scope)  
-   - [1.3 Definitions, Acronyms and Abreviations](#13-definitions-acronyms-and-abreviations)  
-   - [1.4 References](#14-references)  
-   - [1.5 Overview](#15-overview)
-2. [2. Architectural Representation](#2-architectural-representation) — Notation, diagrams, and artifacts used to describe the architecture.
-3. [3. Architectural Goals and Constraints](#3-architectural-goals-and-constraints) — Quality attribute goals and project constraints that drive design choices.
-4. [4. Use-Case View](#4-use-case-view) — Actors and functional scenarios captured as use cases.
-5. [5. Logical View](#5-logical-view) — Component and package structure, key design packages, and use-case realizations.
-   - [5.1 Overview](#51-overview)  
-   - [5.2 Architecturally Significant Design Packages](#52-architecturally-significant-design-packages)  
-   - [5.3 Use-Case Realizations](#53-use-case-realizations)  
-     - [UCRS for Daily Tracking](./UCRS-Daily-Tracking)  
-     - [UCRS for Timeline](./UCRS-Timeline)  
-     - [UCRS for Statistics](./UCRS-Stastics)
-6. [6. Process View](#6-process-view) — Runtime processes, interactions, and sequencing for key scenarios.
-7. [7. Deployment View](#7-deployment-view) — Deployment topology, runtime components, and communication channels.
-8. [8. Implementation View](#8-implementation-view) — Package layout, module dependencies, build and deployment strategies.
-   - [8.1 Overview](#81-overview)  
-   - [8.2 Layers](#82-layers)  
-     - [8.2.1 Frontend Layer Structure](#821-frontend-layer-structure)  
-     - [8.2.2 Backend Layer Structure](#822-backend-layer-structure)  
-   - [8.3 Code Organization and Module Dependencies](#83-code-organization-and-module-dependencies)  
-   - [8.4 Key Implementation Decisions](#84-key-implementation-decisions)  
-   - [8.5 Build and Packaging Strategy](#85-build-and-packaging-strategy)
-9. [9. Size and Performance](#9-size-and-performance) — Dimensioning, performance goals, and bottleneck mitigations.
-10. [10. Quality](#10-quality) — Security, reliability, maintainability, testability, usability, and privacy considerations.
+When this SAD conflicts with older wiki pages or historical diagrams, the verified codebase and this SAD take precedence.
 
+## 2. Architectural Representation
 
-## 2\. Architectural Representation
-The architecture is described using a multi-view approach combining diagrams and narrative. The representations used are:
-- Use-case diagrams and descriptions to show actor interactions and required functionality.
-- Logical/component diagrams (PlantUML) showing frontend and backend package/module structure.
-- Sequence diagrams for runtime behaviour of key scenarios (PlantUML / sequence images).
-- Deployment diagrams (Mermaid) to show runtime topology (frontend, backend, database).
-- Implementation views describing package layouts, build and deployment processes.
-Notation and artifacts: UML-style diagrams (PlantUML), Mermaid flowcharts, OpenAPI for API contracts, and textual decision records for rationale.
+The architecture is documented with multiple views:
 
-## 3\. Architectural Goals and Constraints
-**Goals:**
-- Security & Privacy: Protect user and health-related data; enforce authentication, authorization, and encrypted transport.
-- Availability & Reliability: Provide resilient service with graceful error handling and reasonable uptime for user-facing features.
-- Scalability: Support horizontal scaling of frontend and backend to handle growing user and data volumes.
-- Maintainability: Keep a modular, well-documented codebase (atomic design on frontend, DDD-style backend) to ease changes and onboarding.
-- Performance: Ensure snappy UI responses and acceptable backend latency for typical interactions.
-- Observability: Provide logging, metrics, and health checks to support monitoring and troubleshooting.
-- Portability: Allow deployment to common cloud platforms (Vercel, Render, container registries).
+- Use-case view: user-facing flows and their implemented status.
+- Logical view: frontend, backend, API, and data ownership modules.
+- Process view: runtime request and state flows.
+- Deployment view: local, CI, and hosted runtime topology.
+- Implementation view: frameworks, packages, scripts, CI, and important code decisions.
+- Data view: implemented entities, tables, relationships, and storage boundaries.
 
-**Constraints:**
-- Technology constraints: Frontend must be Next.js (React + TypeScript); backend must be Spring Boot (Java); primary database is PostgreSQL (H2 for local dev).
-- Deployment targets: Frontend on Vercel (or equivalent), backend in Docker on Render (or equivalent managed service).
-- Data protection: Must comply with applicable data protection regulations for health-related user data; sensitive data storage and processing are constrained by encryption and access controls.
-- Time & resource constraints: Prioritize core features (tracking, timeline, statistics) for initial releases.
-- Third-party services: Reliance on hosted services (Neon for Postgres, Vercel, Render) may impose availability and cost constraints.
-- Browser / platform: Web-first design; mobile support via responsive UI rather than native apps.
+The system is a two-application web architecture:
 
-## 4\. Use-Case View
-### 4.1 Architecturally Significant Use Cases
-| Use Case (ID) | Description / Purpose | Architectural Relevance |
-| --- | --- | --- |
-| **FR-001: User Registration** | A new user registers (e.g., email, password, etc.). | Core functionality for authentication and user management; defines how user data is stored and processed. |
-| **FR-002: User Authentication** | A user logs in; includes “forgot password” → reset flow. | Important for security, session management, access control; impacts auth service, session/token handling, backend–frontend interaction. |
-| **FR-003: Profile Management** | The user can manage/edit their profile (e.g., personal data). | User management + persistence of user profiles → affects database, API, and UI. |
-| **FR-004: Logout** | The user can log out / end their session. | Security-relevant use case; important for session/token management. |
-| **FR-005: Dashboard** | After login: access to a dashboard with an overview of user data / functions. | Central entry component — combines multiple architectural components: backend API, data access, templates/frontend. |
-| **FR-006: Timeline Visualization** | Visualization of historical data/entries (e.g., tracking entries over time) — timeline or similar. | Shows how stored data is used and displayed; affects data queries, performance, UI rendering. |
-| **FR-007: Daily Tracking** | The user enters daily factors (e.g., food, stress, weather…) and symptoms — possibly with skin image uploads. | Very central to the product goal (“Skin Health Tracking”). Impacts many architecture areas: UI forms, upload/file handling, validation, storage, data model, possibly image processing. |
-| **FR-008: Viewing Statistics** | The user can view statistics about past entries (e.g., charts, evaluations). | Data analysis & visualization → affects data aggregation, backend logic, possibly charting/frontend libraries. |
+- A Next.js frontend that serves pages, route handlers, auth/session proxy endpoints, UI state, validation, and client-side exports.
+- A Spring Boot backend that exposes REST APIs under `/api`, owns business logic and persistence, and stores uploaded image files on the server filesystem.
 
-<img width="500" height="700" alt="Use-Case Diagram" src="Images\UseCaseSAD.png" />
+## 3. Architectural Goals and Constraints
 
-## 5\. Logical View
-### 5.1 Overview
-The DermaTrack system follows a **3-tier architecture** with a clear separation between frontend (Next.js), backend (Spring Boot), and the data layer. The architecture is modular and uses proven patterns for scalability and maintainability.
+### 3.1 Goals
 
-#### Frontend Package Hierarchy:
-```txt
-src/
-├── app/ # Next.js App Router (Pages & Layouts)
-├── components/ # Atomic Design Components
-│ ├── atoms/ # Basic UI Elements
-│ ├── molecules/ # Composite Components
-│ ├── organisms/ # Complex Components
-│ └── templates/ # Page Templates
-├── hooks/ # Custom React Hooks
-├── lib/ # Utilities & Services
-├── types/ # TypeScript Definitions
-├── validation/ # Form Validation
-├── context/ # React Context Providers
-└── constants/ # Application Constants
-```
+- Keep user diary data scoped to the authenticated user.
+- Provide fast, understandable tracking workflows on mobile and desktop.
+- Keep the backend API explicit and testable with DTOs, controllers, services, repositories, and OpenAPI annotations.
+- Support incremental product growth without assuming planned features are already present.
+- Keep local development practical with H2 and shared root scripts.
+- Keep production deployment simple with Vercel for the frontend, Render/Docker for the backend, and managed PostgreSQL.
 
+### 3.2 Constraints
 
-#### Backend Package Hierarchy:
-```txt
-de.dermatrack.backend/
-├── config/ # Application Configuration
-├── auth/ # Authentication Module
-│ ├── api/ # Controllers, Models, Repositories
-│ └── mock/ # Test Data
-├── diary/ # Diary Entry Module
-│ ├── api/ # Controllers, Models, Repositories
-│ ├── service/ # Business Logic
-│ └── mock/ # Test Data
-└── exception/ # Global Exception Handling
-```
+- Frontend stack: Next.js 16.2.4, React 19.2.0, TypeScript 5.9.3, styled-components 6.1.19, Zod 4.1.13, Highcharts 12.6.0.
+- Backend stack: Spring Boot 4.0.5, Java 25, Maven wrapper, Spring Security, Spring Data JPA, Springdoc OpenAPI, JJWT, H2, PostgreSQL.
+- The backend uses Hibernate `ddl-auto: update` by default; there are no versioned migrations in the current implementation.
+- Local backend development uses the `local-h2` profile from root scripts.
+- Uploaded images are stored under `${DERMATRACK_UPLOAD_DIR:uploads/images}` in per-user directories. This is not durable across stateless container redeployments unless the deploy target provides persistent storage.
+- Access tokens expire after 15 minutes and refresh tokens after 7 days according to `application.yml`.
+- CORS is configured for `http://localhost:3000` and `https://derma-track.vercel.app`.
 
-### 5.2 Architecturally Significant Design Packages
-#### Frontend Architecture
-<img width="1100" height="400" alt="Frontend Package Hierarchy" src="Images\FrontendPackageHierachy.svg" />
+## 4. Use-Case View
 
-#### Backend Architecture
-<img width="1100" height="400" alt="Backend Package Hierarchy" src="Images\BackendPackageHierachy.svg" />
+### 4.1 Implemented Use Cases
 
-## Layer Responsibilities
-### Frontend Layers:
-- **App Layer:** Next.js routing and page components
-- **Component Layer:** Reusable UI components following Atomic Design
-- **Service Layer:** Backend communication and business logic
-- **Utils Layer:** Utility functions and configuration
+| ID | Use case | Current implementation status | Main implementation points |
+| --- | --- | --- | --- |
+| FR-001 | User Registration | Implemented | Frontend `/register`, Next route handler `/api/auth/register`, backend `POST /api/auth/register`, `AppUser` persistence, duplicate username/email handling |
+| FR-002 | User Authentication | Partially implemented | Login, refresh, logout implemented. Password reset and email verification are not implemented. |
+| FR-003 | Profile Management | Not implemented | No backend profile/current-user endpoint and no profile page workflow in current code. |
+| FR-004 | Logout | Implemented | Frontend clears HttpOnly auth cookies through `/api/auth/logout`; backend revokes refresh token. |
+| FR-005 | Dashboard | Implemented | Protected root route `/`; dashboard uses diary-derived state and navigation to core flows. |
+| FR-006 | Timeline Visualization | Implemented | `/timeline`; month range loaded through `GET /api/diary?fromDate=...&toDate=...`; entries shown in calendar/highlight views. |
+| FR-007 | Daily Tracking | Implemented | `/tracking/daily`; load by date, create/update diary entry, upload images, one entry per user/date. |
+| FR-008 | Viewing Statistics | Implemented with gaps | `/statistics`; charts from `/api/statistics/psyche-symptoms`, `/symptoms`, `/correlation`; no backend factor-impacts endpoint. |
 
-### Backend Layers:
-- **Controller Layer:** REST API endpoints and request/response handling
-- **Service Layer:** Business logic and data validation
-- **Repository Layer:** Data access and persistence
-- **Configuration Layer:** Spring Boot configuration and security
+### 4.2 Use-Case Diagram
 
-## Dependencies
+The existing diagram is retained as a high-level reference, but the table above is authoritative for implementation status.
 
-- Frontend components follow Atomic Design (atoms → molecules → organisms → templates)
-- Backend follows standard Spring Boot layering (Controller → Service → Repository)
-- Both layers communicate via REST API using JSON
+<img width="6318" height="6496" alt="UseCaseSAD" src="Images/UseCaseSAD.png" />
 
-### 5.3 Use-Case Realizations
-- UCRS for [Daily Tracking](./UCRS-Daily-Tracking)
-- UCRS for [Timeline](./UCRS-Timeline)
-- UCRS for [Statistics](./UCRS-Stastics)
+## 5. Logical View
 
-## 6\. Process View
-The DermaTrack system consists of three main process groups:
-
-* **Frontend processes (Next.js/React):** Handle user interactions, page routing, rendering, and state management in the browser using React and Next.js.
-* **Backend processes (Spring Boot):** Manage HTTP request handling, business logic, validation, and communication with the database. The backend exposes RESTful APIs and uses service and repository layers for processing and data access.
-* **Database processes (PostgreSQL/H2):** Handle data storage, queries, and transactions for persistent entities such as users and diary entries.
-
-Communication between frontend and backend occurs via HTTP REST API calls with JSON payloads. The backend communicates with the database using Spring Data JPA (which internally uses JDBC/Hibernate for transactions). Concurrency is managed by the backend’s thread pool, allowing multiple users to interact with the system simultaneously. Exception handling and validation are managed centrally in the backend. (If you have background tasks like email sending or scheduled jobs, mention them only if they exist in your codebase; otherwise, omit.)
-
-The following sequence diagrams illustrate the runtime interactions for key use cases (see FR-00x). Each diagram shows the flow of control and data between the user, frontend, backend, and database.
-
-FR001:
-
-<img width="600" height="800" alt="FR001" src="Images\FR001SequenceDiagramm.png" />
-
-FR002:
-
-<img width="600" height="800" alt="FR002" src="Images\FR002SequenceDiagramm.png" />
-
-FR003:
-
-<img width="600" height="800" alt="FR003" src="Images\FR003SequenceDiagramm.png" />
-
-FR004:
-
-<img width="600" height="800" alt="FR004" src="Images\FR004SequenceDiagramm.png" />
-
-FR005:
-
-<img width="600" height="800" alt="FR005" src="Images\FR005SequenceDiagramm.png" />
-
-FR006:
-
-<img width="600" height="800" alt="FR006" src="Images\FR006SequenceDiagramm.png" />
-
-FR007:
-
-<img width="600" height="800" alt="FR007" src="Images\FR007SequenceDiagramm.png" />
-
-FR008:
-
-<img width="600" height="800" alt="FR008" src="Images\FR008SequenceDiagramm.png" />
-
-## 7\. Deployment View
-The DermaTrack system is deployed as follows:
-
-* **Frontend:** The Next.js frontend is deployed on Vercel. Users access the application via their web browsers, which load the frontend from Vercel’s global CDN.
-* **Backend:** The Spring Boot backend is deployed on Render, using a Docker container. The frontend communicates with the backend via HTTPS REST API calls.
-* **Database:** The backend connects to a managed PostgreSQL database hosted on Neon. All database operations are performed by the backend; the frontend never communicates directly with the database.
-* **Communication:** All communication between the frontend, backend, and database is secured and occurs over the public internet.
+### 5.1 High-Level Component Model
 
 ```mermaid
 flowchart LR
-    User["User Browser"]
-    Vercel["Vercel<br/>(Next.js Frontend)"]
-    Render["Render<br/>(Spring Boot Backend in Docker)"]
-    Neon["Neon<br/>(PostgreSQL Database)"]
+    User[Browser User]
+    FE[Next.js Frontend]
+    API[Spring Boot Backend API]
+    DB[(PostgreSQL or H2)]
+    FS[(Image Filesystem)]
 
-    User -- "HTTPS" --> Vercel
-    Vercel -- "HTTPS API" --> Render
-    Render -- "Encrypted Connection" --> Neon
+    User --> FE
+    FE -->|Next route handlers and session-aware fetch| API
+    API -->|JPA repositories| DB
+    API -->|ImageStorageService| FS
 ```
 
-## 8\. Implementation View
-### 8.1 Overview
+### 5.2 Frontend Logical Structure
 
-DermaTrack follows a **three-tier layered architecture** with separation between presentation, business logic, and data access:
+The frontend is organized around Next.js App Router pages, shared components, feature services, validation, contexts, and route handlers.
 
-- **Frontend**: Next.js 16 with React 19 (TypeScript)
-- **Backend**: Spring Boot 3.5.6 with Java 21
+Main route surface:
 
-#### Layer Communication
+| Route | Status | Purpose |
+| --- | --- | --- |
+| `/` | Protected | Dashboard landing view |
+| `/tracking/daily` | Protected | Create or edit a daily diary entry |
+| `/timeline` | Protected | Month-based timeline and entry review |
+| `/statistics` | Protected | Statistics charts and exports |
+| `/login` | Public/auth route | Login form and session creation |
+| `/register` | Public/auth route | Registration form |
+| `/swagger` | Public | API documentation UI |
+| `/test` | Public | Local/test route |
+| `/terms`, `/privacy` | Public content routes | Static/legal pages |
+
+Important frontend modules:
+
+- `frontend/src/app`: pages and Next route handlers.
+- `frontend/src/context/auth`: auth state and auth actions.
+- `frontend/src/lib/session-aware-fetch.ts`: retries one failed request after a refresh call.
+- `frontend/src/proxy.ts`: route protection based on HttpOnly auth cookies.
+- `frontend/src/services/diary`: diary create/update/range/by-date calls.
+- `frontend/src/services/statistics`: statistics calls and date/category query construction.
+- `frontend/src/services/uploads`: multipart image upload and deletion calls.
+- `frontend/src/components/templates`: dashboard, daily tracking, timeline, statistics, auth, docs, and shared page templates.
+
+### 5.3 Backend Logical Structure
+
+The backend is a modular Spring Boot application under package `de.dermatrack.backend`.
+
+| Package | Responsibility |
+| --- | --- |
+| `auth` | Registration, login, JWT creation/validation, refresh-token persistence, logout |
+| `diary` | Diary entry DTOs, mapping, service logic, repository access, date-range and by-date operations |
+| `statistics` | Chart models, statistics services, weighted symptom and correlation calculation |
+| `upload` | Multipart validation, per-user filesystem storage, image retrieval, image deletion |
+| `config` | API prefix, CORS, security, database, mock/prod bootstrap, Jackson setup |
+| `exception` | Central error handling and domain exception types |
+
+All `@RestController` classes receive the `/api` prefix through `ApiConfig`. For example, `@RequestMapping("/diary")` becomes `/api/diary`.
+
+### 5.4 API Boundary
+
+Current backend REST surface:
+
+| Area | Endpoints |
+| --- | --- |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout` |
+| Diary | `GET /api/diary`, `GET /api/diary?fromDate=YYYY-MM-DD&toDate=YYYY-MM-DD`, `GET /api/diary/{id}`, `GET /api/diary/by-date?date=YYYY-MM-DD`, `POST /api/diary`, `PUT /api/diary/{id}`, `DELETE /api/diary/{id}` |
+| Uploads | `POST /api/uploads/images`, `GET /api/uploads/images/{fileName}`, `DELETE /api/uploads/images/{fileName}` |
+| Statistics | `GET /api/statistics/psyche-symptoms`, `GET /api/statistics/symptoms`, `GET /api/statistics/correlation` |
+| Operations | `GET /actuator/health`, OpenAPI/Swagger endpoints from Springdoc |
+
+Frontend route handlers proxy several backend endpoints so the browser can use HttpOnly cookies instead of directly managing tokens.
+
+### 5.5 Data Ownership
+
+- `AppUser` owns diary entries and refresh tokens.
+- Diary entries are always queried with the authenticated user's UUID.
+- Image files are stored in per-user directories and are retrieved/deleted only after resolving the authenticated principal to an `AppUser`.
+- Uploaded image URLs are persisted as strings inside the diary entry photo URL element collection.
+
+## 6. Process View
+
+### 6.1 Authentication and Session Refresh
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant NextAuthRoutes as Next.js Auth Route Handlers
+    participant BackendAuth as Backend AuthController
+    participant DB as Database
+
+    Browser->>NextAuthRoutes: POST /api/auth/login
+    NextAuthRoutes->>BackendAuth: POST /api/auth/login
+    BackendAuth->>DB: Validate user and store refresh token
+    BackendAuth-->>NextAuthRoutes: accessToken, refreshToken
+    NextAuthRoutes-->>Browser: HttpOnly auth cookies
+
+    Browser->>NextAuthRoutes: Protected API request
+    NextAuthRoutes->>BackendAuth: Forward with bearer token
+    BackendAuth-->>NextAuthRoutes: 401 when access token expired
+    NextAuthRoutes->>BackendAuth: POST /api/auth/refresh
+    BackendAuth->>DB: Validate refresh token
+    BackendAuth-->>NextAuthRoutes: new accessToken, refreshToken
+    NextAuthRoutes-->>Browser: Retry original request and refresh cookies
+```
+
+### 6.2 Daily Tracking Save
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant DailyPage as DailyTrackingTemplate
+    participant UploadService as Frontend upload service
+    participant DiaryServiceFE as Frontend diary service
+    participant UploadAPI as ImageUploadController
+    participant DiaryAPI as DiaryController
+    participant DB as Database
+    participant FS as Filesystem
+
+    User->>DailyPage: Open /tracking/daily?date=YYYY-MM-DD
+    DailyPage->>DiaryServiceFE: GET /api/diary/by-date?date=...
+    DiaryServiceFE->>DiaryAPI: Load existing entry if present
+    DiaryAPI->>DB: findByUser_IdAndEntryDate
+    DB-->>DailyPage: Existing entry or 404
+
+    User->>DailyPage: Pick images and save form
+    DailyPage->>UploadService: Upload selected files
+    UploadService->>UploadAPI: POST /api/uploads/images
+    UploadAPI->>FS: Store validated JPEG/PNG
+    UploadAPI-->>DailyPage: Image URL
+
+    DailyPage->>DiaryServiceFE: POST /api/diary or PUT /api/diary/{id}
+    DiaryServiceFE->>DiaryAPI: Submit diary payload
+    DiaryAPI->>DB: Save user-scoped diary entry
+    DB-->>DiaryAPI: Saved entry
+    DiaryAPI-->>DailyPage: Success
+```
+
+### 6.3 Timeline Load
+
+```mermaid
+sequenceDiagram
+    participant TimelinePage
+    participant DiaryServiceFE as Frontend diary service
+    participant DiaryAPI as DiaryController
+    participant DB as Database
+
+    TimelinePage->>DiaryServiceFE: getDiaryEntries({fromDate,toDate})
+    DiaryServiceFE->>DiaryAPI: GET /api/diary?fromDate=...&toDate=...
+    DiaryAPI->>DB: findAllByUser_IdAndEntryDateBetweenOrderByEntryDateAsc
+    DB-->>DiaryAPI: Entries for visible month
+    DiaryAPI-->>TimelinePage: DiaryEntryResponse[]
+```
+
+### 6.4 Statistics Load
+
+```mermaid
+sequenceDiagram
+    participant StatisticsPage
+    participant StatisticsServiceFE as Frontend statistics service
+    participant StatisticsAPI as StatisticsController
+    participant StatisticsServiceBE as Backend StatisticsService
+    participant DB as Database
+
+    StatisticsPage->>StatisticsServiceFE: Load selected startDate/endDate/mainCategory
+    StatisticsServiceFE->>StatisticsAPI: GET /api/statistics/psyche-symptoms
+    StatisticsServiceFE->>StatisticsAPI: GET /api/statistics/symptoms
+    StatisticsServiceFE->>StatisticsAPI: GET /api/statistics/correlation
+    StatisticsAPI->>StatisticsServiceBE: Calculate chart models
+    StatisticsServiceBE->>DB: Read user diary entries for date range
+    DB-->>StatisticsServiceBE: Entries
+    StatisticsServiceBE-->>StatisticsAPI: HighchartsModel
+    StatisticsAPI-->>StatisticsPage: Chart data or 422 for insufficient correlation data
+```
+
+## 7. Deployment View
+
+### 7.1 Deployment Topology
 
 ```mermaid
 flowchart TB
-    subgraph Frontend["Frontend Layer"]
-        A[Next.js React<br/>TypeScript]
-    end
+    Browser[Browser]
+    Vercel[Vercel Next.js Frontend]
+    Render[Render Backend Container]
+    Postgres[(Managed PostgreSQL)]
+    Uploads[(Backend upload directory)]
 
-    subgraph Backend["Backend Layer"]
-        B[REST Controller<br/>Spring Web]
-        BB[REST Controller<br/>Spring Web]
-        BBB[REST Controller<br/>Spring Web]
-        C[Business Service<br/>Spring Service]
-        CC[Business Service<br/>Spring Service]
-        CCC[Business Service<br/>Spring Service]
-        B -->|Inject| C
-        BB -->|Inject| CC
-        BBB -->|Inject| CCC
-    end
-
-    subgraph Data["Data Layer"]
-        D[JPA Repositories<br/>Spring Data]
-        E[(PostgreSQL<br/>Database)]
-        D -->|SQL| E
-    end
-
-    Frontend -->|REST API /api/*| Backend
-    C -->|Inject| Data
-    CC -->|Inject| Data
-    CCC -->|Inject| Data
+    Browser --> Vercel
+    Vercel --> Render
+    Render --> Postgres
+    Render --> Uploads
 ```
 
----
-
-### 8.2 Layers
-
-#### 8.2.1 Frontend Layer Structure
-
-**Location**: `/frontend/src/`
-
-##### Presentation Layer (UI Components)
-
-**Components** follow **Atomic Design** pattern:
-
-- **Atoms** (`components/atoms/`): Button, Icon, Text, Headline, Slider
-- **Molecules** (`components/molecules/`): Input, TextArea
-- **Organisms** (`components/organisms/`): Complex feature components
-- **Templates** (`components/templates/`): Page layouts (login, registration, daily-tracking, swagger, test-template)
-- **Pages** (`app/`): Route handlers (login, register, tracking/daily, swagger, test)
-
-##### Business Layer (Logic & State)
-
-- **Context** (`context/`): Theme management (ThemeContext)
-- **Hooks** (`hooks/`): Custom React hooks (useTheme)
-- **Validation** (`validation/`): Zod schemas for form validation
-- **Services** (`services/`): API integration (health checks, backend communication)
-
-##### Data Access Layer (API Communication)
-
-- **Backend Client** (`lib/backend-client.ts`): HTTP client with authentication
-- **API Routes** (`app/api/`): Server-side API proxy (diary routes, swagger docs)
-- **Types** (`types/`): TypeScript interfaces for API models
-
----
-
-#### 8.2.2 Backend Layer Structure
-
-**Location**: `/backend/src/main/java/de/dermatrack/backend/`
-
-##### Controller Layer (API Endpoints)
-
-**Location**: `*/api/controller/`
-
-- **REST Controllers** with `/api` prefix (via ApiConfig)
-- **Responsibilities**: Request/response handling, HTTP status codes, parameter validation
-
-##### Service Layer (Business Logic)
-
-**Location**: `*/service/`
-
-- **Services** annotated with `@Service`
-- `Service`:
-  - Business rules enforcement
-  - Transaction management
-  - Data validation
-  - Exception handling for business logic violations
-- **Dependencies**: Injects repositories via constructor
-- **Exception Handling**: `GlobalExceptionHandler` (@RestControllerAdvice)
-  - Validation errors
-  - ResourceNotFoundException
-  - AccessDeniedException
-
-##### Repository Layer (Data Access)
-
-**Location**: `*/api/repository/`
-
-- **JPA Repositories** extending `JpaRepository`
-- CRUD operations and data manipulation
-- **Models** (`*/api/model/`): JPA entities (DiaryEntry, AppUser, ...)
-- **Database Profiles**:
-  - `local-h2`: H2 in-memory (fast development)
-  - `local-neon`: PostgreSQL cloud (dev environment)
-  - `prod`: PostgreSQL (production)
-
----
-
-### 8.3 Code Organization and Module Dependencies
-
-#### 8.3.1 Backend Package Organization (Domain-Driven Design)
-
-```txt
-de.dermatrack.backend/
-├── config/           # Cross-cutting configuration
-│   ├── SecurityConfig, CorsConfig, ApiConfig
-│   ├── DatabaseConfig, JacksonConfig
-├── domain/            # Domain
-│   ├── api/controller/    → Controller
-│   ├── api/model/         → Schema (JPA entity)
-│   ├── api/repository/    → Data manipulation
-│   ├── service/           → Service
-│   └── mock/              → Mock data generation
-└── exception/        # Global exception handling
-    ├── GlobalExceptionHandler
-    ├── ResourceNotFoundException
-    └── ErrorResponse
-```
-
-**Dependency Flow**: Controller → Service → Repository → Entity
-
-#### 8.3.2 Frontend Module Organization (Feature-based + Atomic Design)
-
-```txt
-frontend/src/
-├── app/              # Next.js App Router (pages)
-│   ├── layout.tsx, page.tsx
-│   ├── api/          → Server-side API routes
-│   ├── login/, register/, swagger/, tracking/
-├── components/       # UI component hierarchy
-│   ├── atoms/        → Base components (no dependencies)
-│   ├── molecules/    → Depends on atoms
-│   ├── organisms/    → Depends on molecules/atoms
-│   └── templates/    → Depends on organisms/molecules/atoms
-├── context/          # Global state management
-├── hooks/            # Reusable React hooks → Depends on context
-├── lib/              # Utility libraries
-│   ├── backend-client.ts  → API communication
-│   ├── themes.ts          → Theme definitions
-├── services/         # API services → Depends on lib/backend-client
-├── types/            # TypeScript type definitions (no dependencies)
-└── validation/       # Zod schemas → Depends on types
-```
-
-**Dependency Flow**: Pages → Templates → Organisms → Molecules → Atoms
-
-#### 8.3.3 Module Dependencies
-
-##### Backend Dependencies
-
-- **Controllers** depend on: Services, Models, Spring Web annotations
-- **Services** depend on: Repositories, Models, Spring annotations
-- **Repositories** depend on: Models, Spring Data JPA
-- **Config** classes depend on: Spring Security, Spring Web
-- **Exception handlers** depend on: Spring Web, custom exceptions
-
-##### Frontend Dependencies
-
-- **Pages** depend on: Templates, Services, Context
-- **Templates** depend on: Organisms, Molecules, Atoms
-- **Components** depend on: Styled-components, Theme context
-- **Services** depend on: Backend client, Types
-- **Validation** depends on: Zod, Types
-- **Backend client** depends on: Node fetch API, environment variables
-
----
-
-### 8.4 Key Implementation Decisions
-
-- **UUID Primary Keys**: For distributed system compatibility
-- **Profile-Based Config**: Easy environment switching (H2 ↔ PostgreSQL)
-- **Atomic Design**: Consistent, reusable component hierarchy
-- **Validation**: Bean Validation (backend), Zod (frontend)
-- **API Prefix**: Global `/api` for all REST endpoints
-- **Styled Components**: CSS-in-JS with theme support
-
----
-
-### 8.5 Build and Packaging Strategy
-
-#### 8.5.1 Backend Build (Maven)
-
-**Build Tool**: Apache Maven 3
-**Build File**: `pom.xml`
-
-```bash
-# Clean and build
-mvn clean package
-
-# Build with specific profile
-mvn clean package -P local     # H2 database
-mvn clean package -P prod      # PostgreSQL
-
-# Run tests
-mvn test
-
-# Run application
-java -jar target/backend-0.0.1-SNAPSHOT.jar
-```
-
-**Output Artifacts**:
-
-- JAR file: `target/backend-0.0.1-SNAPSHOT.jar`
-- Compiled classes: `target/classes/`
-- Test classes: `target/test-classes/`
-
-**Packaging Strategy**:
-
-- Spring Boot Maven Plugin creates executable JAR
-- All dependencies bundled (fat JAR)
-- Profile-specific configurations included
-
-**Key Dependencies**:
-
-- Spring Boot starters (web, data-jpa, security, validation)
-- PostgreSQL driver, H2 database
-- Lombok, SpringDoc OpenAPI, DataFaker
-
-#### 8.5.2 Frontend Build (pnpm + Next.js)
-
-**Package Manager**: pnpm 10.23.0
-**Build Files**: `package.json`, `next.config.ts`
-
-```bash
-# Install dependencies
-pnpm install
-
-# Development server (with Turbopack)
-pnpm dev
-
-# Production build
-pnpm build
-
-# Start production server
-pnpm start
-
-# Linting and formatting
-pnpm lint
-pnpm format
-```
-
-**Output Artifacts**:
-
-- Optimized bundle: `.next/` directory
-- Static assets: `.next/static/`
-- Server components: `.next/server/`
-
-**Packaging Strategy**:
-
-- Next.js optimizes and bundles React components
-- Server-side rendering (SSR) + Static Site Generation (SSG)
-- Code splitting for optimal loading
-- Turbopack for faster builds
-
-**Key Dependencies**:
-
-- next, react, react-dom
-- styled-components, zod
-- swagger-ui, TypeScript, ESLint
-
-#### 8.5.3 Deployment Architecture
-
-**Backend**:
-
-- Deployed as standalone Spring Boot application
-- Runs on port 8080 (default)
-- Docker support via `Dockerfile`
-
-**Frontend**:
-
-- Deployed as Next.js application
-- Runs on port 3000 (default)
-- Can be deployed to Vercel, Docker, or standalone Node.js server
-
-**Environment Variables**:
-
-- Backend: Database credentials, auth credentials
-- Frontend: `BACKEND_API_URL`, `AUTH_USERNAME`, `AUTH_PASSWORD`
-
-## 9\. Data View
-
-``` mermaid
+### 7.2 Environments
+
+| Environment | Frontend | Backend | Database | Notes |
+| --- | --- | --- | --- | --- |
+| Local full stack | `pnpm dev` | Spring Boot `local-h2` through `scripts/mvnw.js` | H2 | Fast local development, schema recreated by profile |
+| Local frontend only | `pnpm dev:frontend` | External or separately started backend | Depends on backend | Uses Next.js Turbopack dev server |
+| Local backend only | Not required | `pnpm dev:backend` | H2 | Runs backend with `local-h2` |
+| Production target | Vercel | Render Docker image | Managed PostgreSQL/Neon-style database | Primary deployment integrations are external to GitHub Actions |
+| CI | GitHub Actions | GitHub Actions | Test/runtime profiles | Build, lint, tests, coverage, SonarCloud, CK metrics |
+
+### 7.3 Deployment Caveats
+
+- `backend/Dockerfile` creates `/app/uploads/images`, but image persistence still depends on the runtime platform. Stateless redeploys can lose filesystem uploads if no persistent volume is attached.
+- `.github/workflows/deploy.yml` validates build/test/deploy flow when triggered by `[push]` or manual dispatch, but the deploy commands themselves are placeholders. The comments state that primary deployment is handled by Render and Vercel integrations.
+- Production secrets must provide strong JWT secrets and database credentials. The default JWT secrets in `application.yml` are development defaults only.
+
+## 8. Implementation View
+
+### 8.1 Technology Stack
+
+| Layer | Current technologies |
+| --- | --- |
+| Frontend | Next.js 16.2.4, React 19.2.0, TypeScript 5.9.3, styled-components 6.1.19, Zod 4.1.13 |
+| Charts | Highcharts 12.6.0 with `@highcharts/react` 4.2.1 and offline export modules |
+| Frontend tests | Jest 30.3.0, Playwright 1.59.1 |
+| Backend | Spring Boot 4.0.5, Java 25, Maven wrapper |
+| Backend dependencies | Spring Web, Security, Data JPA, Validation, Actuator, Springdoc OpenAPI 3.0.2, JJWT 0.12.6, Apache Commons Math |
+| Databases | PostgreSQL runtime, H2 for local/test profiles |
+| CI | GitHub Actions, SonarCloud, dependency review, CK metrics |
+
+### 8.2 Root Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Run frontend dev server and backend `local-h2` together |
+| `pnpm dev:frontend` | Run only the frontend |
+| `pnpm dev:backend` | Run only the backend with `local-h2` |
+| `pnpm build` | Build frontend and backend package without backend tests |
+| `pnpm test` | Run frontend unit/e2e tests and backend tests |
+| `pnpm lint` | Run frontend lint check |
+| `pnpm format` | Run frontend format check |
+
+### 8.3 Backend Implementation Decisions
+
+- Controllers expose explicit DTO contracts and OpenAPI annotations.
+- `ApiConfig` prefixes all REST controllers with `/api`.
+- Authentication is stateless at the API layer with JWT bearer tokens and persisted refresh tokens.
+- Passwords are hashed with BCrypt.
+- `SecurityConfig` permits health, Swagger/OpenAPI, H2 console in local contexts, and auth login/register/refresh endpoints, then requires authentication for other backend APIs.
+- `DiaryEntryMapper` manually maps nested diary DTOs to/from the JPA entity. MapStruct is not used.
+- Diary uniqueness is enforced at service/repository level and at the database constraint `uk_diary_entry_user_entry_date`.
+- Statistics return `HighchartsModel` structures already shaped for frontend chart rendering.
+- Image storage validates JPEG/PNG bytes and max size, stores the original bytes on the filesystem, and returns `/api/uploads/images/{fileName}` URLs.
+
+### 8.4 Frontend Implementation Decisions
+
+- Next.js App Router pages provide the product routes and public pages.
+- Next route handlers proxy backend auth, diary, upload, statistics, and docs requests.
+- Auth tokens are stored in HttpOnly cookies: `dermatrack_access_token`, `dermatrack_refresh_token`, and `dermatrack_auth`.
+- `proxy.ts` guards protected routes by checking auth cookies and redirects unauthenticated users to `/login?next=...`.
+- `session-aware-fetch.ts` refreshes tokens once after a 401 and retries the original request.
+- Zod validates auth, diary, and statistics shapes on the frontend.
+- Daily tracking first uploads selected images, then persists returned image URLs with the diary entry. If diary persistence fails after uploads, the frontend attempts to delete the newly uploaded files.
+- Statistics export is client-side: CSV is generated from loaded chart data; PNG/PDF export uses Highcharts offline exporting.
+
+### 8.5 CI and Quality Gates
+
+- Frontend workflow: dependency review on PRs, build, lint, format check, TypeScript check, Jest coverage, Playwright, SonarCloud.
+- Backend workflow: dependency review on PRs, build, tests, coverage warning, SonarCloud.
+- Metrics workflow: builds and runs CK metrics for backend code and uploads CSV artifacts.
+- Deploy workflow: gated by `[push]` commit token or manual dispatch, runs build/test/lint/e2e steps, then placeholder deploy steps.
+- Husky/pre-commit configuration exists for staged frontend/backend checks.
+
+## 9. Data View
+
+### 9.1 Implemented ERD
+
+```mermaid
 erDiagram
+    APP_USER ||--o{ REFRESH_TOKEN : owns
+    APP_USER ||--o{ DIARY_ENTRY : owns
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_CONTACT : contains
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_NUTRITION : contains
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_CARE : contains
+    DIARY_ENTRY ||--o{ DIARY_ENTRY_SPREAD_PHOTO : contains
+
     APP_USER {
         uuid id PK
-        varchar email
-        varchar username
+        varchar email UK
+        varchar username UK
         varchar password
-        timestamp created_at
-        timestamp updated_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    REFRESH_TOKEN {
+        uuid id PK
+        uuid user_id FK
+        text token UK
+        timestamptz expires_at
+        timestamptz created_at
+        boolean revoked
     }
 
     DIARY_ENTRY {
         uuid id PK
         uuid user_id FK
-        timestamp created_at
+        timestamptz created_at
         date entry_date
-
-        integer stress_level
-        integer sleep
-        integer mental_strain
-
+        int stress_level
+        int sleep
+        int mental_strain
         boolean contact_shower
-        text contact_shower_notes
         boolean contact_clothing
-        text contact_clothing_notes
         boolean contact_animal
-        text contact_animal_notes
-
         boolean nutrition_nuts
-        text nutrition_nuts_notes
         boolean nutrition_fruits
-        text nutrition_fruits_notes
         boolean nutrition_shellfish
-        text nutrition_shellfish_notes
         boolean nutrition_dairy
-        text nutrition_dairy_notes
         boolean nutrition_gluten
-        text nutrition_gluten_notes
-
         boolean care_skin_care
-        text care_skin_care_notes
         boolean care_hair_products
-        text care_hair_products_notes
         boolean care_soapShampoo
-        text care_soapShampoo_notes
         boolean care_cosmetics
-        text care_cosmetics_notes
-
         boolean health_other_allergies
-        text health_other_allergies_notes
         boolean health_infections
-        text health_infections_notes
-
-        integer symptom_itchiness
+        int symptom_itchiness
         boolean symptom_scratch
-        integer symptom_inflammation
-        integer symptom_dryness
+        int symptom_inflammation
+        int symptom_dryness
         boolean symptom_weeping_skin
         boolean symptom_skin_cracks
-
         text notes
     }
 
     DIARY_ENTRY_CUSTOM_CONTACT {
         uuid diary_entry_id FK
-        text factor
+        varchar factor
     }
 
     DIARY_ENTRY_CUSTOM_NUTRITION {
         uuid diary_entry_id FK
-        text factor
+        varchar factor
     }
 
     DIARY_ENTRY_CUSTOM_CARE {
         uuid diary_entry_id FK
-        text product
+        varchar product
     }
 
     DIARY_ENTRY_SPREAD_PHOTO {
         uuid diary_entry_id FK
         text photo_url
     }
-
-    REFRESH_TOKEN {
-        uuid id PK
-        uuid user_id FK
-        text token
-        timestamp expires_at
-        timestamp created_at
-        boolean revoked
-    }
-
-    APP_USER ||--o{ DIARY_ENTRY : creates
-    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_CONTACT : includes
-    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_NUTRITION : includes
-    DIARY_ENTRY ||--o{ DIARY_ENTRY_CUSTOM_CARE : includes
-    DIARY_ENTRY ||--o{ DIARY_ENTRY_SPREAD_PHOTO : includes
-    APP_USER ||--o{ REFRESH_TOKEN : has
 ```
 
-## 10\. Size and Performance
+### 9.2 Important Constraints and Indexes
 
-### 10.1 Dimensioning Characteristics
+- `app_user.email` and `app_user.username` are unique and indexed.
+- `diary_entry` has indexes on `created_at`, `user_id`, `entry_date`, and `(user_id, entry_date)`.
+- `diary_entry` has a unique constraint on `(user_id, entry_date)`.
+- Diary and upload operations resolve the authenticated principal and operate only on that user's data.
+- `refresh_token.token` is unique and can be revoked.
 
-* **User Base**: Designed for small to medium user groups (hundreds to low thousands of concurrent users).
-* **Data Volume**: Each user may create daily diary entries, each with up to 5 images (max 5MB each). The system must efficiently handle millions of entries and associated images over time.
-* **Storage**: Images are compressed and stored securely; metadata and text data are stored in a relational database (PostgreSQL).
+### 9.3 Data Storage Boundaries
 
-### 10.2 Performance Constraints
+- Relational data lives in PostgreSQL/H2 through JPA entities.
+- Image bytes are not stored in the database. They live on the backend filesystem.
+- Diary entries store image URLs in `diary_entry_spread_photo`.
+- There is currently no dedicated image metadata table, checksum, thumbnail, EXIF-stripped marker, or body-region annotation table.
 
-* **Frontend**
-  * Form rendering: \< 1 second
-  * Calendar/timeline rendering: \< 2 seconds
-  * Chart/statistics rendering: \< 1 second
-* **Backend**
-  * API response time: 95% of requests handled within 2 seconds (see ASR Performance scenario)
-  * Image upload: \< 5 seconds per image (including compression and validation)
-* **Scalability**
-  * Database indexing on user and date fields for fast queries
-  * Image storage can be offloaded to cloud storage for horizontal scaling
-  * Caching strategies for frequently accessed data (e.g., timeline, statistics)
+### 9.4 Schema Management
 
-### 10.3 Bottlenecks & Mitigation
+The current implementation uses Hibernate schema generation/update. There is no committed Flyway/Liquibase migration history. Any production schema change should be treated as architecture-impacting until migrations are introduced.
 
-* **Image Processing**: Compression and validation are performed asynchronously to avoid blocking main request threads.
-* **Database Load**: Read-heavy operations (timeline, statistics) are optimized with indexes and can be cached.
-* **Network**: Large image uploads are chunked and validated client-side before transmission.
+## 10. Size and Performance
 
-## 11\. Quality
+### 10.1 Current Sizing Assumptions
 
-### 11.1 Security
+- The application is sized for a small-to-medium MVP user base, not for high-volume analytics workloads.
+- Backend Hikari pool defaults to maximum 5 connections and minimum 1 idle connection.
+- Embedded Tomcat is configured with max 50 threads and min spare 10.
+- Multipart uploads allow 5 MB per file and 25 MB per request.
+- Statistics default to a 7-day window when dates are omitted by the backend contract; the frontend offers 7-day and 14-day presets plus custom ranges.
+- Timeline loads one visible month at a time.
 
-* **Authentication**: All endpoints require user authentication (JWT or session-based).
-* **Authorization**: Users can only access their own data.
-* **Data Protection**: Images are encrypted at rest; EXIF metadata is stripped for privacy.
-* **Input Validation**: Strict validation on all user inputs (form fields, file types, sizes).
+### 10.2 Performance Risks
 
-### 11.2 Reliability & Availability
+- Statistics are computed on demand from diary entries and are not cached.
+- There are no load-test results in the current repository.
+- Filesystem image storage may become a bottleneck or durability issue in production.
+- Hibernate `ddl-auto: update` avoids manual schema setup locally but is not a controlled production migration strategy.
+- Date-range indexes help timeline/statistics queries, but query performance has not been validated under large user histories.
 
-* **Error Handling**: Centralized exception handling in the backend; user-friendly error messages in the frontend (see ASR Availability scenario).
-* **Health Checks**: Health check endpoints and monitoring for backend and database.
-* **Data Integrity**: Transactions ensure atomicity for diary entry creation (entry and images).
-* **User Notification**: If the DB is unreachable, a warning is displayed in the header (see ASR).
+## 11. Quality Attributes
 
-### 11.3 Maintainability & Modifiability
+### 11.1 Security and Privacy
 
-* **Modular Architecture**: Layered architecture with clear boundaries (see ASR 3-tier architecture decision).
-* **Code Quality**: Linting, formatting, and automated tests (unit/integration).
-* **Documentation**: API and code documentation, onboarding guides.
-* **Extensibility**: RESTful, versioned APIs; component-based frontend; service/repository pattern in backend.
-* **Configuration**: Externalized configuration for easy environment changes.
+Current security measures:
 
-### 11.4 Testability
+- BCrypt password hashing.
+- JWT access and refresh tokens with backend refresh-token persistence.
+- HttpOnly, sameSite `lax` auth cookies in the frontend.
+- Backend route authentication through Spring Security.
+- User-scoped diary and image operations.
+- CORS allowlist for local frontend and deployed frontend URL.
+- Basic security headers configured in Spring Security.
+- Image upload type validation by file signature for JPEG/PNG and max-size checks.
 
-* **Automated Testing**: CI/CD pipeline with automated frontend and backend tests (see ASR Testability scenario).
-* **Mock Services**: Use of test containers and mock services for isolated testing.
-* **Dependency Injection**: For testable components and clear separation of concerns.
+Current gaps and risks:
 
-### 11.5 Usability
+- No email verification, password reset, profile/current-user API, or account deletion workflow.
+- No application-level encryption-at-rest guarantee for database rows or uploaded images.
+- No EXIF stripping or image transcoding in the current backend.
+- No durable object storage for uploads.
+- No backend export/delete workflow for GDPR-style data portability or erasure.
+- `/test` is a public route in the frontend route guard and should be reviewed before production hardening.
 
-* **User Experience**: Intuitive navigation, responsive design, clear error messages, and feedback systems (see ASR Usability scenario).
-* **Accessibility**: WCAG-compliant color schemes and keyboard navigation.
+### 11.2 Reliability
 
-### 11.6 Privacy & Safety
+- Central exception handling maps common backend errors to structured responses.
+- Actuator health/info endpoints are exposed.
+- Frontend session-aware fetch retries once after access-token expiry.
+- Daily tracking attempts cleanup of just-uploaded images if diary persistence fails.
+- Upload durability depends on the runtime filesystem and is the main reliability gap.
 
-* **GDPR Compliance**: User data can be exported or deleted on request.
-* **Access Logging**: All access to sensitive data is logged and monitored.
+### 11.3 Maintainability
+
+- Backend modules are separated by feature package.
+- DTOs and mappers keep API contracts separate from JPA entities.
+- Frontend feature services isolate API calls from UI templates.
+- Tests cover frontend components/services/e2e flows and backend services/controllers.
+- `.ai/` local context is maintained separately from the shared repository and should remain excluded from shared commits.
+
+### 11.4 Usability
+
+- Core workflows are reachable from protected app routes.
+- Daily tracking supports date selection, grouped factors, symptom ratings, notes, and image previews.
+- Timeline supports month navigation, heatmap-style calendar rendering, entry summaries, and image lightbox review.
+- Statistics supports date presets, date range selection, category selection, loading/error states, CSV export, and chart export.
+
+## 12. Known Architecture Risks and Follow-Up Work
+
+| Risk / gap | Impact | Recommended follow-up |
+| --- | --- | --- |
+| Main/dev branch drift | Documentation or DBML updates can diverge from implemented code. | Reconcile `origin/dev` DBML update with `main` before treating schema docs as canonical. |
+| No migrations | Production schema evolution is uncontrolled. | Introduce Flyway or Liquibase before significant data-model changes. |
+| Filesystem uploads | Images can be lost on stateless redeploys. | Move to durable storage or attach a persistent volume and document backups. |
+| No profile/current-user backend API | Frontend session identity is derived from tokens and cannot expose full profile data. | Add `/api/users/me` or equivalent before implementing profile management. |
+| Stale frontend factor-impacts proxy | A route handler exists but points to symptoms data; no backend endpoint exists. | Remove, rename, or implement backend factor-impact statistics. |
+| No password reset/email verification | Auth requirements in older docs are overstated. | Decide whether these are in scope, then add backend tokens, email sender, UI, and tests. |
+| No backend data export/deletion | Privacy requirements are incomplete. | Add export/delete workflows if SRS/ASR keeps GDPR-style requirements. |
+| Public `/test` route | Could expose unintended test surface in production. | Gate or remove before production hardening. |
+| Historical diagrams | Some existing images and appendices represented planned architecture. | Keep Appendix E text current and regenerate diagrams only after architecture stabilizes. |

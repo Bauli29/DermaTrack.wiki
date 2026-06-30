@@ -1,135 +1,178 @@
-# Appendix E: Architecture & Class Diagrams
+# Appendix E: Architecture and Class Diagrams
 
-This appendix shows the high-level structure of DermaTrack's backend and frontend components. These diagrams help developers understand:
-- How components relate to each other
-- Which classes handle which responsibilities
-- How data flows through the system
+**Last updated:** 2026-06-30
+**Baseline:** current frontend and backend code on `main`
 
-The design follows SOLID principles to ensure the code stays maintainable and testable, especially SRP (Single Responsibility), DIP (Dependency Inversion), and OCP (Open/Closed).
+This appendix documents the implemented component structure. Existing image diagrams are kept as historical visual references, but the text and Mermaid diagrams below are authoritative where older images mention planned components that do not exist in code.
 
----
+## Backend Component Diagram
 
-## Backend Class Diagram (Spring Boot)
+```mermaid
+flowchart TB
+    subgraph Backend[Spring Boot backend - de.dermatrack.backend]
+        Config[config]
+        Auth[auth]
+        Diary[diary]
+        Upload[upload]
+        Stats[statistics]
+        Exception[exception]
+    end
+
+    Auth --> DB[(Database)]
+    Diary --> DB
+    Stats --> Diary
+    Upload --> FS[(Filesystem uploads)]
+    Config --> Auth
+    Exception --> Auth
+    Exception --> Diary
+    Exception --> Upload
+    Exception --> Stats
+```
+
+### Backend Packages
+
+| Package | Implemented responsibilities |
+| --- | --- |
+| `auth` | `AuthController`, `AuthService`, `JwtService`, `JwtFilter`, `AppUser`, `RefreshToken`, auth DTOs and repositories |
+| `diary` | `DiaryController`, `DiaryService`, `DiaryEntry`, diary DTOs, `DiaryEntryMapper`, `IDiaryEntryRepository` |
+| `upload` | `ImageUploadController`, `ImageStorageService`, image upload DTO/properties, filesystem-backed image resources |
+| `statistics` | `StatisticsController`, `StatisticsService`, weighted symptom and correlation calculators, chart mappers/models |
+| `config` | API prefix, Spring Security, CORS, database checks, profile bootstrapping, Jackson configuration |
+| `exception` | Central error response handling and domain exceptions |
+
+### Backend Request Flow
+
+```mermaid
+flowchart LR
+    Controller[Controller]
+    Service[Service]
+    Mapper[Mapper or Model Mapper]
+    Repository[Spring Data Repository]
+    Entity[JPA Entity]
+    DB[(Database)]
+
+    Controller --> Service
+    Service --> Mapper
+    Service --> Repository
+    Repository --> Entity
+    Entity --> DB
+```
+
+### Implemented Backend Classes by Area
+
+| Area | Key classes |
+| --- | --- |
+| Auth | `IAuthController`, `AuthController`, `AuthService`, `JwtService`, `JwtFilter`, `AppUser`, `RefreshToken`, `IAppUserRepository`, `IRefreshTokenRepository` |
+| Diary | `IDiaryController`, `DiaryController`, `DiaryService`, `DiaryEntryMapper`, `DiaryEntry`, `IDiaryEntryRepository`, diary DTO classes |
+| Uploads | `ImageUploadController`, `ImageStorageService`, `ImageUploadProperties`, `ImageUploadResponse`, `StoredImageResource` |
+| Statistics | `IStatisticsController`, `StatisticsController`, `IStatisticsService`, `StatisticsService`, `WeightedSymptomCalculator`, `CorrelationCalculator`, `HighchartsModel` |
+| Infrastructure | `ApiConfig`, `SecurityConfig`, `CorsConfig`, `GlobalExceptionHandler`, `DatabaseConfig` |
+
+### Not Implemented Backend Components
+
+The following components appeared in older diagrams or planned docs but are not present in the current implementation:
+
+- `ProfileService`, profile entity, profile controller, or `/api/users/me`.
+- `VerificationToken` and `PasswordResetToken`.
+- `BodyArea`, body-area hierarchy, or photo annotation entities.
+- `PhotoStorage` interface, S3 adapter, presigned URL service, thumbnail pipeline, checksum metadata, or EXIF stripping marker.
+- Flyway/Liquibase migrations.
+- Strategy registry named `StatsCalculator`; current calculators are concrete Spring services/interfaces for weighted symptoms and correlations.
+
+## Frontend Component Diagram
+
+```mermaid
+flowchart TB
+    AppRoutes[Next.js App Router pages]
+    Templates[Feature templates]
+    Components[Atoms, molecules, organisms]
+    Contexts[Auth, theme, page title contexts]
+    Services[Feature services]
+    RouteHandlers[Next.js API route handlers]
+    Backend[Spring Boot backend]
+
+    AppRoutes --> Templates
+    Templates --> Components
+    Templates --> Contexts
+    Templates --> Services
+    Services --> RouteHandlers
+    RouteHandlers --> Backend
+```
+
+### Frontend Route and Feature Map
+
+| Route or handler | Implemented responsibility |
+| --- | --- |
+| `/` | Dashboard |
+| `/tracking/daily` | Daily tracking form with date, factors, symptoms, notes, images |
+| `/timeline` | Monthly diary timeline, highlights, image lightbox |
+| `/statistics` | Highcharts statistics, date/category filters, CSV and chart export |
+| `/login`, `/register` | Auth forms |
+| `/swagger` | API documentation page |
+| `/api/auth/*` | Auth proxy/session route handlers and HttpOnly cookie handling |
+| `/api/diary/*` | Diary proxy route handlers |
+| `/api/statistics/*` | Statistics proxy route handlers |
+| `/api/uploads/images/*` | Upload proxy route handlers |
+| `/api/docs/*` | API docs route handlers |
+
+### Frontend Runtime Flow
+
+```mermaid
+sequenceDiagram
+    participant Page as Next.js Page/Template
+    participant Service as Frontend Feature Service
+    participant RouteHandler as Next.js API Route Handler
+    participant Backend as Spring Boot API
+
+    Page->>Service: call typed feature operation
+    Service->>RouteHandler: fetch /api/... with cookies
+    RouteHandler->>Backend: forward to backend API with bearer token
+    Backend-->>RouteHandler: JSON response or error
+    RouteHandler-->>Service: normalized response
+    Service-->>Page: parsed data or user-facing error
+```
+
+### Auth and Route Protection
+
+- `frontend/src/proxy.ts` guards protected routes by checking auth cookies.
+- Public/auth routes include `/login`, `/register`, `/swagger`, and `/test`; routes such as `/terms` and `/privacy` are not in the protected route set.
+- `frontend/src/app/api/auth/*` route handlers call backend auth endpoints and set/clear HttpOnly cookies.
+- `frontend/src/lib/session-aware-fetch.ts` handles one refresh-and-retry cycle after a 401.
+- The frontend session endpoint derives the displayed session user from the access token. There is no backend current-user/profile endpoint in the current code.
+
+### Media Upload Flow
+
+```mermaid
+sequenceDiagram
+    participant DailyPage
+    participant UploadService as Frontend upload service
+    participant UploadRoute as Next.js upload route
+    participant BackendUpload as ImageUploadController
+    participant Storage as ImageStorageService
+    participant FS as Filesystem
+
+    DailyPage->>UploadService: uploadImage(file)
+    UploadService->>UploadRoute: POST /api/uploads/images
+    UploadRoute->>BackendUpload: POST /api/uploads/images
+    BackendUpload->>Storage: store(userId, MultipartFile)
+    Storage->>FS: Write validated image bytes
+    FS-->>Storage: Stored file
+    Storage-->>BackendUpload: ImageUploadResponse
+    BackendUpload-->>DailyPage: url, fileName, contentType, size
+```
+
+## Historical Image Diagrams
+
+The previous image diagrams may still be useful for orientation, but they should not be read as fully implemented class diagrams.
 
 ![Backend Architecture Diagram](Images/Backend-Architecture-Diagramm.png)
 
-### Notation Guide
-- `<<Entity>>`: Database-mapped domain objects
-- `<<Repository>>`: Data access layer (Spring Data JPA)
-- `<<Service>>`: Business logic layer
-- `<<Controller>>`: REST API endpoints
-- `<<DTO>>`: Data Transfer Objects for API
-- `<<Config>>`: Configuration classes
-- `<<Filter>>`: Security/infrastructure filters
-- Solid arrows (→): "uses" or "depends on"
-- Dashed arrows (..>): "implements" or "extends"
-- Diamond arrows (◇): "contains" or "owns"
-
-### Core Entities
-- **User & Profile**: Each user has one profile with personal settings. Audit timestamps come from `Auditable` applied to most entities.
-- **DailyEntry**: One tracking entry per day per user, enforced by unique constraint on (user_id, entry_date). References photo collections.
-- **Association Entities**: `DailyEntrySymptom{severity, scale, note}` and `DailyEntryFactor{value, unit, note}` capture questionnaire values (FR‑007). They enable history, validation, and analytics without denormalizing the catalog tables.
-- **BodyArea Hierarchy**: Self‑association `BodyArea 1..* children` supports anatomical trees used by the timeline and photo annotation.
-- **Photo Privacy**: Storage metadata (`storageKey`, `checksum`, `exifStripped`, `mimeType`, sizes) enables secure storage, integrity checks, and thumbnail pipelines.
-
-### Service Layer (Business Logic)
-- **AuthService**: Handles login, registration, tokens
-- **TrackingService**: Manages daily entries and photos
-- **StatsService**: Calculates trends and correlations
-- **ProfileService**: User profile management
-- **DailyEntryQueryService**: Separates read‑heavy, filterable queries (timeline, stats) from write logic
-
-### Why this structure?
-- Controllers only handle HTTP requests
-- Services contain business rules
-- Repositories manage database access
-- Easy to test and replace components (follows Dependency Inversion Principle)
-
-### Security and authentication tokens
-- Three token entities reflect flows from FR‑001/FR‑002:
-  - `VerificationToken` for email confirmation
-  - `PasswordResetToken` for account recovery
-  - `RefreshToken` for session renewal and revocation
-- `SecurityConfig` wires `JwtAuthFilter` which depends on `TokenService`. Replaceable implementations allow switching to sessions if required (OCP).
-
-### Statistics and extensibility (OCP)
-- `StatsCalculator` is a strategy interface. New metrics (e.g., weekly moving average, correlation by factor group) are added by creating new implementations without changing `StatsService` (open for extension, closed for modification).
-
-### Image handling pipeline
-- `TrackingServiceImpl` uses `ImageProcessor` and `PhotoStorage` to process uploads server‑side (strip EXIF, resize/thumbnail) and to store objects securely (e.g., S3). Implementations are swappable.
-
-### API DTOs and contracts
-- Request/response objects (`RegistrationRequest`, `LoginRequest`, `ProfileUpdateRequest`, `DailyEntryRequest`, `DateRange`, `PagedResult<T>`, `StatsResponse`, `AuthResponse`) make the HTTP boundary explicit and decouple the domain schema from external clients.
-
-### Constraints and Invariants
-- **Unique daily entry** per `(user, date)` prevents duplicate tracking entries
-- **Cascade deletes** from `DailyEntry` to association entities maintain referential integrity
-- **Token expiration and revocation** ensure security
-- **Unique emails** (case‑insensitive) prevent account conflicts
-- These constraints prevent duplicate entries and ensure data integrity
-
-### SOLID applied
-- SRP: Entities model data; repositories persist; services orchestrate; controllers expose endpoints.
-- DIP: Controllers depend on service interfaces; services depend on repository/util interfaces.
-- OCP: New stats via `StatsCalculator` strategies; new storage or auth mechanisms via interface implementations.
-- ISP: Narrow interfaces like `EmailSender`, `PhotoStorage`, `TokenService` keep responsibilities focused.
-
----
-
-## Frontend Component/Class Diagram (Next.js)
-
 ![Frontend Architecture Diagram](Images/Frontend-Architecture-Diagramm.png)
 
-### Component Hierarchy (Atomic Design)
-- **Atoms**: Basic elements (Button, Icon, Input)
-- **Molecules**: Simple combinations (SearchBox = Input + Button)  
-- **Organisms**: Complex sections (Header, Timeline, StatsChart)
-- **Templates**: Page layouts without content
-- **Pages**: Complete views with real data
+## Related Docs
 
-### Frontend Notation
-- `<<Layout>>`, `<<Page>>`, `<<Context>>`, `<<Hook>>`, `<<Service>>`: Component types
-- Solid arrows (..>): usage/dependency
-- Composition (o--): containment (e.g., `AppLayout` composes providers)
-- Inheritance (<|--): adapters built on `ApiClient`
-
-### Architectural walkthrough
-- App and Protected Layouts
-  - `AppLayout` composes cross‑cutting providers: theming, auth, notifications, SSR registry.
-  - `ProtectedLayout` wraps private routes and reads authentication state from `AuthContextProvider`; optionally complemented by `AuthMiddleware` for server‑side/edge protection.
-- Contexts and Hooks
-  - `ThemeContextProvider` with `useTheme` exposes design tokens; `AuthContextProvider` with `useAuth` exposes auth state and actions; `NotificationContextProvider` with `useNotify` provides toast/alert utilities. These isolate global state from pages.
-- Pages and UI composition
-  - Pages (e.g., `RegisterPage`, `TrackPage`, `StatsPage`, `ProfilePage`) compose molecules/organisms such as `RegistrationForm`, `PhotoUploader`, `Timeline`, `StatsCharts`, `DashboardWidgets`, `ProfileForm`. Atoms like `Button`/`Icon` are reused across molecules.
-- API adapters and transport layer (DIP/ISP)
-  - A single `ApiClient` abstracts HTTP (`get/post/put/del`) and owns `TokenStorage` and `HttpInterceptor` so components don’t know about headers or retries.
-  - Feature‑focused adapters (`AuthApi`, `ProfileApi`, `TrackingApi`, `StatsApi`, `PresignedUrlApi`) extend `ApiClient` and expose only the operations each feature needs (ISP). Pages/molecules depend on these adapters, not on `fetch`.
-- Auth, tokens, and refresh
-  - `AuthApi` updates `TokenStorage` on login/logout and exposes `refresh()` through `RefreshService`.
-  - `HttpInterceptor` attaches credentials and handles `401` by delegating to `RefreshService` for token refresh and retry, then surfaces errors via notifications.
-- Media upload flow (FR‑007)
-  - `PhotoUploader` validates files via `FileValidator`, optionally compresses via `ImageCompressor`, obtains a presigned URL from `PresignedUrlApi`, and streams the file using `UploadService` with progress and cancelation support.
-- Validation and domain types
-  - `ValidationService` centralizes schema validation for `RegistrationForm`, `LoginForm`, and `ProfileForm` to keep components lean. Client‑side `Type` models (`DailyEntry`, `Factor`, `Symptom`, `BodyArea`, `Photo`) align with backend DTOs, plus `PagedResult<T>` and `DateRange` for list and filter patterns.
-
-### SOLID applied (frontend)
-- SRP: UI components focus on rendering and local interaction; adapters focus on remote calls; contexts manage cross‑cutting state.
-- DIP: Pages/components depend on feature adapters (`AuthApi`, `TrackingApi`, etc.) rather than the transport.
-- ISP: Separate, small service interfaces avoid monolithic clients.
-- OCP: New features are added by introducing new adapters/services or organisms without modifying core layers; theming and notifications are pluggable.
-
-### Traceability to SRS
-- [FR‑001](FR-001-User-Registration)/[FR‑002](FR-002-User-Authentication): `RegistrationForm`/`LoginForm` with `AuthApi`, `ValidationService`, `RefreshService`.
-- [FR‑003](FR-003-Profile-Management): `ProfilePage` + `ProfileForm` using `ProfileApi`.
-- [FR‑005](FR-005-Dashboard): `DashboardPage` + `DashboardWidgets` consuming `TrackingApi` and `StatsApi`.
-- [FR‑006](FR-006-Timeline-Visualization): `TimelinePage` + `Timeline` fed by `TrackingApi`.
-- [FR‑007](FR-007-Daily-Tracking): `TrackPage` + `PhotoUploader` + upload pipeline services; `BodyMap` for region selection.
-- [FR‑008](FR-008-Viewing-Statistics): `StatsPage` + `StatsCharts` using `StatsApi` with `DateRange` and `PagedResult<T>`.
-
-### How to use these diagrams
-- **For developers**: Understand component relationships before coding
-- **For reviewers**: Verify the design matches requirements
-- **For documentation**: Reference when writing API docs or user guides
-
-## Back to
-- **[Supporting Information](./4-Supporting-Information)**
+- [Software Architecture Document](./SAD)
+- [Appendix D - Database Schema](./Appendix-D-Database-Schema)
+- [UCRS - Daily Tracking](./UCRS-Daily-Tracking)
+- [UCRS - Timeline](./UCRS-Timeline)
+- [UCRS - Statistics](./UCRS-Statistics)

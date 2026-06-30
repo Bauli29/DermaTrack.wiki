@@ -13,7 +13,7 @@ This Use-Case Realization Specification covers the FR-005 Dashboard use case fro
 - **Quick Access**: One-click navigation to frequently used features
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-006: Timeline Visualization](FR-006-Timeline-Visualization)
 - [FR-007: Daily Tracking](FR-007-Daily-Tracking)
 - [FR-008: Viewing Statistics](FR-008-Viewing-Statistics)
@@ -105,4 +105,4 @@ Dashboard highlights days without entries
 - [FR-008: Viewing Statistics](FR-008-Viewing-Statistics)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)

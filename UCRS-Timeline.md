@@ -1,47 +1,63 @@
-## **2. Use Case: User views timeline (Timeline Visualization)**
+## 2. Use Case: User Views Timeline (Timeline Visualization)
+
+### Current Status
+
+Implemented in the current codebase.
+
+- Frontend route: `/timeline`
+- Main frontend template: `frontend/src/components/templates/timeline`
+- Frontend service: `frontend/src/services/diary`
+- Backend controller: `DiaryController` under `/api/diary`
+- Repository query: `findAllByUser_IdAndEntryDateBetweenOrderByEntryDateAsc`
 
 ### Step-by-Step Realization
 
-**Frontend:**
+**Frontend**
 
-* User navigates to the Timeline Visualization page (`/timeline`).
-* The `TimelinePage` component fetches diary entries for the current month via the `TimelineService` (e.g., `lib/backend-client.ts`).
-* The calendar UI displays visual indicators for days with entries and color-codes flare-ups.
+1. The user opens `/timeline`.
+2. `TimelineTemplate` determines the visible month and converts it to a `fromDate` / `toDate` range.
+3. The frontend calls `GET /api/diary?fromDate=YYYY-MM-DD&toDate=YYYY-MM-DD`.
+4. The timeline builds the calendar days, heatmap data, monthly highlights, and selected-day detail panel from the returned entries.
+5. The user can navigate months, select a day, inspect notes/images, open an image lightbox, or jump to `/tracking/daily?date=YYYY-MM-DD` to create/edit an entry.
 
-**Backend:**
+**Backend**
 
-* `TimelineService` calls the backend API (`GET /api/diary/entries?month=...`).
-* `DiaryController` receives the request and calls `DiaryService`.
-* `DiaryService` queries `DiaryEntryRepository` for entries in the requested date range.
+1. `DiaryController` receives the authenticated date-range request.
+2. `DiaryService` resolves the current `AppUser` from the principal.
+3. `IDiaryEntryRepository` queries entries for the user and date range ordered by `entry_date`.
+4. `DiaryEntryMapper` returns `DiaryEntryResponse` DTOs to the frontend.
 
-**Database:**
+**Database**
 
-* The repository fetches diary entries and their metadata from the `diary_entry` table.
+- Timeline reads from `diary_entry` and its element collections.
+- Indexes on `user_id`, `entry_date`, and `(user_id, entry_date)` support this access pattern.
 
-**Response:**
-
-* Backend returns the list of entries.
-* Frontend renders the calendar with indicators and allows the user to click dates for details.
+### Sequence
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant TimelinePage
-    participant TimelineService
-    participant DiaryController
+    participant TimelinePage as TimelineTemplate
+    participant DiaryFE as Frontend diary service
+    participant DiaryAPI as DiaryController
     participant DiaryService
-    participant DiaryEntryRepository
-    participant Database
+    participant Repo as IDiaryEntryRepository
+    participant DB as Database
 
     User->>TimelinePage: Open timeline view
-    TimelinePage->>TimelineService: Fetch entries for month
-    TimelineService->>DiaryController: GET /api/diary/entries?month=...
-    DiaryController->>DiaryService: getEntriesForMonth(month)
-    DiaryService->>DiaryEntryRepository: findByMonth(month)
-    DiaryEntryRepository->>Database: Query diary_entry table
-    Database-->>DiaryEntryRepository: Return entries
-    DiaryEntryRepository-->>DiaryService: Entries list
-    DiaryService-->>DiaryController: Return entries
-    DiaryController-->>TimelineService: API response (entries)
-    TimelineService-->>TimelinePage: Render calendar with indicators
+    TimelinePage->>DiaryFE: getDiaryEntries({fromDate,toDate})
+    DiaryFE->>DiaryAPI: GET /api/diary?fromDate=...&toDate=...
+    DiaryAPI->>DiaryService: getAllDiaryEntries(principal, fromDate, toDate)
+    DiaryService->>Repo: findAllByUser_IdAndEntryDateBetweenOrderByEntryDateAsc
+    Repo->>DB: Query diary entries for current user/month
+    DB-->>Repo: Entries
+    Repo-->>DiaryService: Entries
+    DiaryService-->>DiaryAPI: DiaryEntryResponse[]
+    DiaryAPI-->>TimelinePage: Calendar data source
 ```
+
+### Important Constraints
+
+- The current API does not expose `GET /api/diary/entries?month=...`; timeline uses `GET /api/diary?fromDate=...&toDate=...`.
+- Future dates can be visible in the calendar, but the UI prevents creating entries for them.
+- Timeline image previews use already stored image URLs from diary entries.

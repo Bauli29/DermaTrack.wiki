@@ -12,7 +12,7 @@ This Use-Case Realization Specification covers the FR-001 User Registration use 
 - **GDPR**: General Data Protection Regulation
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-002: User Authentication](FR-002-User-Authentication)
 - [FR-003: Profile Management](FR-003-Profile-Management)
 - DermaTrack Database Schema
@@ -97,4 +97,4 @@ System notifies user that email is already registered
 - [FR-003: Profile Management](FR-003-Profile-Management)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)

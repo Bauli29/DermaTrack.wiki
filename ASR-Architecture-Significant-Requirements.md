@@ -1,230 +1,189 @@
 # Architecture Significant Requirements (ASR) - DermaTrack
 
-## 1\. Quality Attribute Scenarios (6-Part Form)
+**Last updated:** 2026-06-30
+**Baseline:** current architecture on `main`, aligned with [SAD](./SAD)
 
-| Quality-Attribute | Source | Stimulus | Artifact | Environment | Response | Measure |
+This document captures the architecture-significant requirements and the current implementation tactics that support them. It distinguishes implemented architecture from future work. The [SAD](./SAD) remains the primary source for implemented component, API, deployment, and data views.
+
+## 1. Quality Attribute Scenarios
+
+| Quality attribute | Source | Stimulus | Artifact | Environment | Response | Measure |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Performance** | Users | i.e. 1000 users want to see the Timeline | The Backend service and DB | normal operation | Backend calls the DB for Data | 95% of the requests should be handled within 2 s |
-| **Usability** | User | User wants to upload a photo and categorize it | the Frontend | Runtime of the program | the Frontend has an intuitive design (i.e. Button, Drag and Drop, Image Selection, Text for Categorization) for the user to save and categorize the photo | 95% of users find the upload of the photo within five clicks of opening of the app, new features are easily implemented in a short time |
-| **Modifiability** | Codebase (Devs) | A new feature | Code of frontend and Backend (DB) | Design/Implementation Phase of a new feature | the feature is implemented | new features are easily implemented in a short time |
-| **Testability** | Test Script | Code change | Codebase | Update of existing code or Implementation of new code | the Test scripts in the Frontend and Backend run and output is logged | All endpoints in the Frontend and Backend can be automatically tested. |
-| **Availability** | Header (User) | DB is unreachable | The program | normal operation | An error/warning should be displayed for the user on the header | the error should be displayed as soon as the connection fails |
+| Performance | User | User opens timeline or statistics for a normal date range | Frontend, backend API, database | Normal operation | Date-range data is loaded and rendered without blocking the UI | Common timeline/statistics requests should complete in roughly 2 seconds under expected MVP load |
+| Usability | User | User creates or updates a daily tracking entry with images | Frontend daily tracking flow and upload API | Runtime | UI guides date selection, factor input, symptom ratings, notes, and image upload with clear feedback | A user can reach daily tracking from navigation/timeline and save an entry without hidden steps |
+| Security and privacy | User / team | Authenticated user accesses diary, statistics, or image data | Frontend route guard, backend security, persistence | Normal operation | Access is scoped to the authenticated user and unauthenticated requests are rejected | Protected frontend routes redirect unauthenticated users; backend APIs require authentication except documented public endpoints |
+| Reliability | User | Access token expires during an API request | Frontend session layer and backend auth | Normal operation | Frontend attempts one refresh and retries the original request | Expired access-token sessions recover when a valid refresh token exists |
+| Modifiability | Developer | Team adds or changes a feature area | Frontend feature services/templates and backend feature packages | Implementation | Change can be localized to the affected feature package/module where possible | New work should not require broad cross-feature rewrites |
+| Testability | Developer / CI | Code change is submitted | CI workflows, test suites, coverage tooling | Pull request or branch push | Automated tests and static checks run in CI | Frontend and backend CI execute build/test/quality stages for changed areas |
+| Availability | Operator / user | Backend or database becomes unavailable | Frontend, backend health endpoint, error handling | Runtime | Health checks and user-facing error states expose failure instead of silent data loss | `/actuator/health` is available; frontend flows show error/retry states |
 
-## 2\. Utility Tree
+## 2. Utility Tree
 
-| Q-attribute | Refinement | Scenario (written) | Business Value | Technical Risk |
+| Quality attribute | Refinement | Scenario | Business value | Technical risk |
 | --- | --- | --- | --- | --- |
-| **Performance** | Transaction-Rate | As many Users want to access the Timeline simultaneously, the response time should be under 2s for 95% of the Users, while the system operates normally and the Backend calls the DB successfully. | H | H |
-| **Usability** | Intuitive Navigation | While uploading a photo, the User only needs 5 clicks after opening the app to find the image upload. | H | L |
-| **Modifiability** | Code Expansion | For implementation of a new feature the Developers require a short time and no drastic restructuring. | H | H |
-| **Testability** | Automated Testing Coverage | After the code changes the Testscripts for all the endpoints run automatically and create an understandable response. | M (longterm) | H |
-| **Availability** | Failure of DB | After the DB crashes or loses connection to the Backend somehow, the User should be notified at the top of his app. | H | H |
+| Security and privacy | User data isolation | Users can only read/write their own diary entries and images | H | H |
+| Reliability | Token refresh | A valid refresh token recovers an expired access-token session | H | M |
+| Data integrity | One entry per date | A user cannot create duplicate diary entries for the same date | H | M |
+| Performance | Date-range reads | Timeline/statistics read only the selected date range | M | M |
+| Usability | Daily tracking ergonomics | User can record symptoms, factors, notes, and images from one screen | H | M |
+| Modifiability | Feature modularity | Backend and frontend code are grouped by feature responsibility | M | M |
+| Testability | CI feedback | Build, test, coverage, and lint/type checks run automatically | H | M |
+| Operability | Health checks | Deployed backend exposes health information for platform checks | M | L |
 
-## 3\. Strategies (Utility Tree → Tactics Tree → Strategies)
+## 3. Implemented Architecture Tactics
 
-### 1\. Availability
+### 3.1 Security and Privacy
 
-* **Fault Detection:**
-  * Health Check Endpoints (for database and service status)
-  * Exception Monitoring and Logging
-* **Recovery Preparation:**
-  * Rollback
-  * Exception Handling
-  * Retry
-  * Ignore Faulty Behavior
-* **Recovery Reintroduction:**
-  * Restart
-* **Fault Prevention:**
-  * Increase Competence Set
-  * Exception Prevention
+- Spring Security protects backend APIs by default.
+- `ApiConfig` prefixes REST controllers with `/api`.
+- JWT access tokens and persisted refresh tokens support stateless API authentication.
+- Frontend auth route handlers store access and refresh tokens in HttpOnly cookies.
+- Frontend `proxy.ts` guards protected product routes.
+- Diary and image operations resolve the authenticated `AppUser` and scope repository/storage access by user.
+- BCrypt hashes user passwords.
+- CORS is allowlisted for local development and the deployed frontend URL.
 
-### 2\. Performance
+### 3.2 Reliability
 
-* **Resource Management:**
-  * Connection Pooling (Database connections)
-  * Lazy Loading (Next.js components, Spring Boot beans)
-  * Image Optimization and Compression
-* **Caching Strategies:**
-  * Browser Caching (static assets)
-  * Database Query Optimization
-* **Load Management:**
-  * Rate Limiting (requests per user/IP)
-  * Pagination for large datasets
-  * Asynchronous Processing for heavy operations
+- Frontend `session-aware-fetch` refreshes once after a 401 and retries the original request.
+- Backend uses central exception handling and structured error responses.
+- Actuator health/info endpoints are exposed.
+- Daily tracking attempts cleanup of newly uploaded images when the following diary save fails.
+- Docker image includes a backend health check.
 
-### 3\. Testability
+### 3.3 Data Integrity
 
-* **Test Infrastructure:**
-  * Test Containers for isolated database testing
-  * Mock Services for external dependencies
-  * Automated CI/CD Pipeline with test stages
-* **Code Structure:**
-  * Dependency Injection for testable components
-  * Clear separation of concerns
-  * Test-driven development practices
+- `diary_entry` enforces a unique `(user_id, entry_date)` constraint.
+- Backend service logic checks same-user same-date conflicts during create/update.
+- JPA validation constrains rating ranges.
+- Refresh tokens can be revoked on logout.
 
-### 4\. Modifiability
+### 3.4 Performance
 
-* **Architecture Patterns:**
-  * Layered Architecture with clear boundaries
-  * Interface-based programming
-  * Configuration externalization
-* **Code Quality:**
-  * Consistent coding standards (ESLint, Prettier)
-  * Clean Code principles
-  * Regular code reviews
-* **Coupling Reduction:**
-  * Event-driven communication
-  * Abstract service interfaces
-  * Modular component structure
+- Timeline uses date-range diary queries instead of loading all entries.
+- Statistics endpoints accept `startDate` and `endDate`.
+- Database indexes exist on diary user/date fields used by timeline and statistics.
+- Frontend chart components are dynamically loaded where appropriate.
+- Hikari connection pooling is configured in backend properties.
 
-### 5\. Usability
+### 3.5 Testability
 
-* **User Experience:**
-  * Progressive Web App features
-  * Responsive design for mobile devices
-  * Intuitive navigation patterns
-* **User Support:**
-  * Draft saving functionality
-  * Undo/Redo capabilities
-  * Clear error messages and guidance
-* **Feedback Systems:**
-  * Loading indicators
-  * Success/error notifications
+- Frontend CI runs build, lint, format check, type check, Jest coverage, Playwright, and SonarCloud.
+- Backend CI runs build, tests, coverage warning, and SonarCloud.
+- Metrics CI runs CK metrics for backend code.
+- Backend tests use Spring Boot/JUnit tooling and H2 for test/local profiles.
+- Frontend tests cover services, validation utilities, auth behavior, component utilities, and Playwright flows.
 
-## 4\. Architectural Decisions
+### 3.6 Modifiability
 
-### 4.1 Monolithic modulithic 3-Tier Architecture (Layered Architecture)
+- Backend packages are organized by feature: `auth`, `diary`, `upload`, `statistics`, `config`, `exception`.
+- Frontend code separates pages/templates, shared components, contexts, validation, services, and route handlers.
+- DTOs keep API contracts separate from JPA entities.
+- Manual mappers are used where mapping is required; MapStruct is not part of the current implementation.
 
-<img width="1200" height="1200" alt="Software Architecture" src="Images/SoftwareArchitecture.png" />
+## 4. Architectural Decisions
 
-**Problem:** Need to organize code structure for maintainability and team collaboration
+### 4.1 Modular Monolith with 3-Tier Structure
+
+**Decision:** DermaTrack is implemented as a web frontend plus a Spring Boot backend modularized by feature packages.
 
 **Rationale:**
 
-* Small development team (5 people)
-* Manageable functionality scope
-* Simplified deployment and operations
-* Clear separation of concerns (Presentation, Business Logic, Data Access)
-
-**Alternative Considered:** Microservices Architecture
-
-* **Why rejected:** Too complex for project size, introduces distributed system challenges, requires advanced DevOps skills
+- Small team and manageable scope.
+- Simple deployment and debugging.
+- Clear presentation, API/business, and persistence responsibilities.
+- Avoids distributed-system overhead that would come with microservices.
 
 **Consequences:**
 
-* Simple development and debugging
-* Easier testing and deployment
-* Better performance (no network overhead)
-* Potential scaling bottlenecks
-* Technology stack coupling
+- Easier local development and CI setup.
+- Feature boundaries depend on package/module discipline.
+- Scaling is application-level before it is service-level.
 
-### 4.2 RESTful API with OpenAPI Documentation
+### 4.2 REST API with OpenAPI Documentation
 
-**Problem:** Need standardized communication between frontend and backend
+**Decision:** Backend functionality is exposed as REST endpoints under `/api`, with Springdoc OpenAPI annotations.
 
 **Rationale:**
 
-* Team familiarity with REST principles
-* Industry standard with excellent tooling
-* Supports caching strategies
-* Easy to document and test
-
-**Alternative Considered:** GraphQL
-
-* **Why rejected:** Learning overhead, complexity overkill for simple CRUD operations
+- Simple frontend/backend integration.
+- Familiar tooling and easy manual inspection through Swagger UI.
+- Fits the current CRUD/statistics workflow set.
 
 **Consequences:**
 
-* Mature ecosystem and tooling
-* Cacheable responses
-* Simple to understand and implement
+- API contracts must stay synchronized with frontend route handlers and services.
+- Versioning strategy is still future work if public API compatibility becomes a concern.
 
-### 4.3 PostgreSQL with JPA/Hibernate
+### 4.3 PostgreSQL and JPA/Hibernate
 
-**Problem:** Need reliable data persistence for health-related information
+**Decision:** Runtime persistence uses PostgreSQL through Spring Data JPA/Hibernate; H2 is used for local/test profiles.
 
 **Rationale:**
 
-* ACID compliance crucial for health data integrity
-* Strong consistency guarantees
-* JSON support for flexible metadata storage
-* Team SQL expertise
-* Excellent Spring Boot integration
+- Relational constraints are valuable for user, token, and diary data.
+- PostgreSQL fits the deployed architecture and Spring Boot ecosystem.
+- H2 keeps local/test setup lightweight.
 
-**Alternative Considered:** MongoDB
+**Current gap:**
 
-* **Why rejected:** Eventual consistency model unsuitable for health data, less familiar to team
+- Versioned migrations are not implemented. The current backend relies on Hibernate schema generation/update, which is not a production-grade migration strategy.
 
-**Consequences:**
+### 4.4 Filesystem Image Storage
 
-* Data integrity and consistency
-* Mature ecosystem and tooling
-* SQL skills reusability
-* Schema migration complexity
-* Less flexible than document databases
+**Decision:** Uploaded images are currently stored on the backend filesystem in per-user directories.
 
-**Implementation Strategy:** Use Spring Data JPA with Flyway for schema versioning
+**Rationale:**
 
-## 5\. Design Patterns
+- Simple implementation for the current MVP.
+- Keeps uploaded bytes outside the database.
+- Allows authenticated retrieval and deletion through backend endpoints.
 
-### 5.1 Repository Pattern
+**Current gap:**
 
-**Problem:** Data access should be separated from business logic
+- Filesystem storage is not durable on stateless deploy targets unless persistent storage is explicitly configured.
+- There is no S3/object storage, presigned URL flow, thumbnail generation, or EXIF stripping in the current implementation.
 
-**Solution:** Interface-based Repository classes
+## 5. Design Patterns and Current Implementation
 
-**Implementation:**
+| Pattern / tactic | Current implementation |
+| --- | --- |
+| Repository pattern | Spring Data repositories such as `IAppUserRepository`, `IRefreshTokenRepository`, and `IDiaryEntryRepository` |
+| DTO pattern | Auth, diary, upload, and statistics DTO/model classes at API boundaries |
+| Dependency injection | Spring-managed services/controllers/repositories and React/Next contexts/hooks |
+| Feature module organization | Backend packages and frontend services/templates are grouped by feature |
+| Manual mapping | `DiaryEntryMapper` maps diary DTOs and entities; MapStruct is not used |
+| Centralized error handling | `GlobalExceptionHandler` and frontend service error normalization |
+| Route guarding | Next.js `proxy.ts` guards protected product routes |
 
-* UserRepository, DiaryEntryRepository, ImageRepository
-* Spring Data JPA Interfaces
+## 6. Explicit Non-Implemented Items
 
-**Why for DermaTrack:** Makes unit testing easier, database exchangeable
+These items appeared in older architecture notes or target requirements but are not implemented in the current codebase:
 
-**Benefits:**
+- Backend profile/current-user API.
+- Password reset and email verification token flows.
+- Flyway or Liquibase migrations.
+- MapStruct mapping.
+- Observer/event-driven notification service.
+- `ImageRepository`, dedicated image metadata entity, body-area catalog, or photo annotation model.
+- S3/object storage, presigned uploads, thumbnails, or EXIF stripping.
+- Backend statistics factor-impacts endpoint.
+- Backend export/account deletion workflow.
 
-* Testability through dependency injection
-* Separation of concerns
-* Database abstraction
+## 7. Architecture Risks and Follow-Up
 
-### 5.2 DTO Pattern
+| Risk | Impact | Follow-up |
+| --- | --- | --- |
+| Missing migrations | Production schema changes are hard to control safely | Introduce Flyway or Liquibase before major data-model changes |
+| Filesystem uploads | Uploaded images can be lost on stateless redeploys | Move uploads to durable object storage or configure persistent volume storage |
+| Missing profile/current-user API | Frontend cannot show authoritative user profile data | Add a backend `/api/users/me` or equivalent before profile management |
+| Password reset/email verification absent | Older auth requirements are not fulfilled | Decide scope and implement token/email workflows if required |
+| Frontend factor-impacts proxy is stale | Route name suggests a backend capability that does not exist | Remove, rename, or implement backend factor-impact statistics |
+| Public `/test` route | Potential production-hardening issue | Gate or remove before production hardening |
 
-**Problem:** Entity objects should not be sent directly to frontend
+## Related Docs
 
-**Solution:** Separate DTO classes for API communication
-
-**Implementation:**
-
-* UserDTO, DiaryEntryDTO, CreateDiaryEntryRequest
-* MapStruct for Entity↔DTO mapping
-
-**Why for DermaTrack:** API contract independent of DB schema
-
-**Benefits:**
-
-* API versioning flexibility
-* Data security (hide internal fields)
-* Performance optimization (selective field transmission)
-
-### 5.3 Observer Pattern
-
-**Problem:** Users should be notified about important events
-
-**Solution:** Event-based notifications
-
-**Implementation:**
-
-* Spring Application Events
-* NotificationService as Observer
-
-**Why for DermaTrack:** Decoupled notifications for DB errors
-
-**Benefits:**
-
-* Loose coupling between components
-* Extensible notification system
-* Centralized event handling
-
----
-
-**Back to:** [Supporting Information](./4-Supporting-Information)
+- [Software Architecture Document](./SAD)
+- [Appendix D - Database Schema](./Appendix-D-Database-Schema)
+- [Appendix E - Architecture Diagrams](./Appendix-E-Architecture-Diagrams)
+- [Test Plan](./Test-Plan)

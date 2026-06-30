@@ -14,7 +14,7 @@ This Use-Case Realization Specification covers the FR-006 Timeline Visualization
 - **Color Coding**: Using color intensity to represent severity levels
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-005: Dashboard](FR-005-Dashboard)
 - [FR-007: Daily Tracking](FR-007-Daily-Tracking)
 - [FR-008: Viewing Statistics](FR-008-Viewing-Statistics)
@@ -162,4 +162,4 @@ style n2 fill:#000000,stroke:#000000
 - [FR-008: Viewing Statistics](FR-008-Viewing-Statistics)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)

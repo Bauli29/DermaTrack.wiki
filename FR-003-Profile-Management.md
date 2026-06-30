@@ -12,7 +12,7 @@ This Use-Case Realization Specification covers the FR-003 Profile Management use
 - **GDPR**: General Data Protection Regulation
 
 ### 1.4 References
-- [3. Specific Requirements](3-Specific-Requirements)
+- [3. Specific Requirements](SRS#3-specific-requirements)
 - [FR-001: User Registration](FR-001-User-Registration)
 - [FR-002: User Authentication](FR-002-User-Authentication)
 - DermaTrack Data Retention Policy
@@ -117,4 +117,4 @@ System notifies user if trying to change to existing email
 - [FR-002: User Authentication](FR-002-User-Authentication)
 
 ## Back to
-[3. Specific Requirements](3-Specific-Requirements)
+[3. Specific Requirements](SRS#3-specific-requirements)
