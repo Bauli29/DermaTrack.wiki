@@ -123,7 +123,7 @@ The system is a two-application web architecture:
 
 The existing diagram is retained as a high-level reference, but the table above is authoritative for implementation status.
 
-<img width="6318" height="6496" alt="UseCaseSAD" src="Images/UseCaseSAD.png" />
+<img width="348" alt="Use-case diagram for DermaTrack" src="Images/UseCaseSAD.png" />
 
 ## 5. Logical View
 
