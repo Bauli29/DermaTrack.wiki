@@ -799,6 +799,6 @@ The complete API specification is maintained using Swagger/OpenAPI 3.0 and inclu
 
 ---
 
-**Last Updated:** December 23, 2025  
+**Last Updated:** June 27, 2026  
 **Version:** 1.0  
 **Project:** DermaTrack
