@@ -2,8 +2,7 @@
 
 **Version:** 2.0
 **Last updated:** 2026-06-30
-**Baseline:** local `main` at `149b0a9` (`origin/main` even), wiki synced at `8c67ad3`
-**Status:** Current implementation architecture, not a target-state proposal
+**Status:** Current implementation architecture
 
 ## 1. Introduction
 
@@ -554,7 +553,6 @@ Current gaps and risks:
 - DTOs and mappers keep API contracts separate from JPA entities.
 - Frontend feature services isolate API calls from UI templates.
 - Tests cover frontend components/services/e2e flows and backend services/controllers.
-- `.ai/` local context is maintained separately from the shared repository and should remain excluded from shared commits.
 
 ### 11.4 Usability
 
