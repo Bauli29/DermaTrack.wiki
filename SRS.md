@@ -1,7 +1,6 @@
 # Software Requirements Specification (SRS)
 ## DermaTrack - Skin Health Tracking Application
 
----
 
 ## Table of Contents
 
@@ -514,7 +513,6 @@ The system depends on the following third-party software components:
 
 All third-party libraries shall be included through standard package managers and maintained using their recommended versions.
 
----
 
 ## 3.9 Interfaces
 
@@ -527,7 +525,6 @@ All third-party libraries shall be included through standard package managers an
 - The interface shall support desktop and mobile devices.
 - Navigation shall provide access to authentication, dashboard, tracking, timeline, statistics, and profile management.
 
----
 
 ### 3.9.2 Hardware Interfaces
 
@@ -537,7 +534,6 @@ All third-party libraries shall be included through standard package managers an
 - Where supported by the browser, users may capture images using the device camera.
 - Image selection shall use the browser's standard file picker interface.
 
----
 
 ### 3.9.3 Software Interfaces
 
@@ -552,7 +548,6 @@ All third-party libraries shall be included through standard package managers an
 - JSON shall be used for all request and response payloads.
 - API documentation shall be available through the OpenAPI (Swagger) interface.
 
----
 
 ### 3.9.4 Communication Interfaces
 
@@ -562,7 +557,6 @@ All third-party libraries shall be included through standard package managers an
 - REST endpoints shall use standard HTTP methods (GET, POST, PUT, DELETE).
 - Responses shall use standard HTTP status codes to indicate request results.
 
----
 
 ## 3.10 Licensing Requirements
 
@@ -572,7 +566,6 @@ All third-party libraries shall be included through standard package managers an
 - License information shall remain available within the project documentation.
 - No proprietary software shall be required to build or run the application.
 
----
 
 ## 3.11 Legal, Copyright and Other Notices
 
@@ -587,7 +580,6 @@ All third-party libraries shall be included through standard package managers an
 - The source code shall remain subject to the project's selected software license.
 - Third-party libraries shall retain their original copyright and license notices.
 
----
 
 ## 3.12 Applicable Standards
 
@@ -609,7 +601,6 @@ All third-party libraries shall be included through standard package managers an
 - Passwords shall be hashed using BCrypt.
 - The application should follow the OWASP recommendations for secure web applications.
 
----
 
 # 4. Supporting Information
 
