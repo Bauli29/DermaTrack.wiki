@@ -50,16 +50,19 @@ The SRS provides a complete description of the external behavior of the DermaTra
 
 ## 1.2 Scope
 
-DermaTrack is a comprehensive skin health monitoring application consisting of:
+DermaTrack is a web-based application for personal skin condition tracking and analysis. The system consists of:
 
-- **Frontend Web Application:** Built with Next.js and React, providing an intuitive user interface for skin tracking
-- **Backend API:** Spring Boot-based REST API handling business logic, data processing, and user management
-- **Database System:** PostgreSQL database storing user data, skin images, and tracking history
+- **Frontend Web Application:** Built with Next.js and React, providing a responsive user interface for data entry and visualization.
+- **Backend API:** Spring Boot-based REST API handling authentication, business logic, and data management.
+- **Database System:** PostgreSQL database storing user accounts, tracking entries, and uploaded images.
 
 **Key Features:**
 - User registration and authentication
-- Skin condition tracking and history
-- Progress visualization and reports
+- Profile management (update, password change, account deletion)
+- Daily skin condition tracking via questionnaire
+- Image upload for documentation
+- Timeline-based history visualization
+- Statistical analysis of tracked data
 
 ## 1.3 Definitions, Acronyms and Abbreviations
 
@@ -75,6 +78,7 @@ DermaTrack is a comprehensive skin health monitoring application consisting of:
 - IEEE Std 830-1998, IEEE Recommended Practice for Software Requirements Specifications
 - Next.js Documentation: https://nextjs.org/docs
 - Spring Boot Documentation: https://docs.spring.io/spring-boot/
+- Spring Security Documentation: https://docs.spring.io/spring-security/
 - PostgreSQL Documentation: https://www.postgresql.org/docs/
 
 ## 1.5 Overview
@@ -88,7 +92,6 @@ This SRS is organized into four main sections:
 
 The requirements are structured to enable systematic design and testing of the DermaTrack system.
 
----
 
 # 2. Overall Description
 
